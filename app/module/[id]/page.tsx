@@ -235,17 +235,17 @@ export default function Module() {
   const [chapRestaure, setChapRestaure] = useState<number | null>(null);
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("chapitre_actif_" + moduleId);
+      if (!userId) return; const saved = localStorage.getItem("chapitre_actif_" + userId + "_" + moduleId);
       const n = Number(saved);
       const max = moduleData?.chapitres.length ?? 0;
       if (saved !== null && Number.isInteger(n) && n >= 0 && n < max) setChapitreActif(n);
     } catch {}
     setChapRestaure(moduleId);
-  }, [moduleId]);
+  }, [moduleId, userId]);
   useEffect(() => {
     if (chapRestaure !== moduleId) return;
-    try { localStorage.setItem("chapitre_actif_" + moduleId, String(chapitreActif)); } catch {}
-  }, [chapitreActif, chapRestaure, moduleId]);
+    try { if (!userId) return; localStorage.setItem("chapitre_actif_" + userId + "_" + moduleId, String(chapitreActif)); } catch {}
+  }, [chapitreActif, chapRestaure, moduleId, userId]);
   useEffect(() => {
     if (chapRestaure !== moduleId) return;
     window.scrollTo({ top: 0, behavior: window.innerWidth < 768 ? "auto" : "smooth" });
