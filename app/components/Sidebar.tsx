@@ -197,7 +197,6 @@ export default function Sidebar() {
     { href: "/programme", label: "Programme", emoji: "📚" },
     { href: "/dashboard", label: "Dashboard", emoji: "📊" },
     { href: "/annonces", label: "Annonces", emoji: "📢", badge: annoncesNonLues },
-    { href: "/membres", label: "Membres", emoji: "👥" },
     { href: "/ressources", label: "Ressources", emoji: "🛠️" },
     { href: "/classement", label: "Classement", emoji: "🏆" },
     { href: "/calendrier", label: "Calendrier", emoji: "📅", badge: calendrierNonVu },
