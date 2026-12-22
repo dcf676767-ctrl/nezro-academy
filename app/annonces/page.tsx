@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 
 const EMOJIS = ["😀","😂","🔥","❤️","👍","🎉","💪","🚀","⭐","👏","😎","🙌"];
 
+// Même seuil que la barre latérale et les styles md de Tailwind.
+const surMobile = () => !window.matchMedia("(min-width: 48rem)").matches;
+
 export default function Annonces() {
   const router = useRouter();
   const [annonces, setAnnonces] = useState<any[]>([]);
@@ -19,6 +22,7 @@ export default function Annonces() {
   const fileRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const suivreLeBas = useRef(true);
   const [reactions, setReactions] = useState<any[]>([]);
   const [userId, setUserId] = useState("");
   const [sondages, setSondages] = useState<any[]>([]);
@@ -28,12 +32,28 @@ export default function Annonces() {
   const [optionsSondage, setOptionsSondage] = useState(["", ""]);
   const [avatarAdmin, setAvatarAdmin] = useState("");
 
+  // Sur téléphone, suivre les nouveautés seulement si on lit déjà le bas du fil.
+  useLayoutEffect(() => {
+    const liste = scrollRef.current;
+    if (loading || !liste || !surMobile()) return;
+    const suivre = () => {
+      if (suivreLeBas.current) liste.scrollTop = liste.scrollHeight;
+    };
+    suivre();
+    liste.addEventListener("load", suivre, true);
+    return () => liste.removeEventListener("load", suivre, true);
+  }, [loading, annonces, sondages]);
+
   useEffect(() => {
-    setTimeout(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, 200);
+    if (surMobile()) return;
+    const timer = setTimeout(() => {
+      if (!surMobile() && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }, 200);
+    return () => clearTimeout(timer);
   }, [annonces]);
 
   useEffect(() => {
-    if (annonces.length > 0) {
+    if (!surMobile() && annonces.length > 0) {
       if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [annonces.length]);
@@ -42,7 +62,8 @@ export default function Annonces() {
     if (loading) return;
     const el = scrollRef.current;
     if (!el) return;
-    const bas = () => { el.scrollTop = el.scrollHeight; };
+    if (surMobile()) { setPret(true); return; }
+    const bas = () => { if (!surMobile()) el.scrollTop = el.scrollHeight; };
     bas();
     const imgs = Array.from(el.querySelectorAll("img")).filter(i => !i.complete);
     if (imgs.length === 0) { setPret(true); return; }
@@ -83,7 +104,11 @@ export default function Annonces() {
     const { data } = await supabase.from("annonces").select("*").order("created_at", { ascending: true });
     if (data) setAnnonces(data);
     setLoading(false);
-    setTimeout(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, 100);
+    if (!surMobile()) {
+      setTimeout(() => {
+        if (!surMobile() && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      }, 100);
+    }
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
       await supabase.from("annonces_vu").upsert({ user_id: session.user.id, derniere_visite: new Date().toISOString() });
@@ -201,6 +226,7 @@ export default function Annonces() {
       auteur_nom: profil?.nom || "Admin",
       auteur_avatar: profil?.avatar_url || "",
     });
+    suivreLeBas.current = true;
     setContenu(""); setImageFile(null); setImagePreview(""); setEnvoi(false);
     chargerAnnonces();
   };
@@ -213,14 +239,23 @@ export default function Annonces() {
 
 
   return (
-    <div className="flex min-h-screen bg-transparent">
-      <main className="flex-1 md:ml-64 flex flex-col h-screen pt-2 md:pt-0 module-enter-page">
-        <div className="p-6 border-b border-gray-800">
+    <div className="flex bg-transparent md:min-h-screen max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:h-dvh max-md:overflow-hidden">
+      <main className="flex-1 md:ml-64 flex flex-col md:h-screen max-md:h-full max-md:min-w-0 max-md:overflow-hidden pt-2 md:pt-0 module-enter-page">
+        <div className="p-6 border-b border-gray-800 max-md:shrink-0">
           <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">📢 Annonces</h1>
           <p className="text-gray-400 text-center">{isAdmin ? "Publie une annonce pour tous les membres" : "Les annonces de l'equipe Nezro Academy"}</p>
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4" style={{opacity: pret ? 1 : 0, transition: "opacity 0.2s ease-out"}}>
+        <div
+          ref={scrollRef}
+          onScroll={e => {
+            if (!surMobile()) return;
+            const liste = e.currentTarget;
+            suivreLeBas.current = liste.scrollHeight - liste.clientHeight - liste.scrollTop <= 6;
+          }}
+          className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 max-md:min-h-0 max-md:min-w-0 max-md:overflow-x-hidden max-md:overscroll-none max-md:[touch-action:pan-y_pinch-zoom] max-md:[overflow-wrap:anywhere] max-md:[&>*]:shrink-0 max-md:[&>*]:min-w-0 max-md:px-3"
+          style={{opacity: pret ? 1 : 0, transition: "opacity 0.2s ease-out"}}
+        >
           {isAdmin && (
             <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
               {!creationSondage ? (
@@ -229,17 +264,17 @@ export default function Annonces() {
                 </button>
               ) : (
                 <div className="flex flex-col gap-3">
-                  <input value={questionSondage} onChange={e => setQuestionSondage(e.target.value)} placeholder="Ta question..." className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500" />
+                  <input value={questionSondage} onChange={e => setQuestionSondage(e.target.value)} placeholder="Ta question..." className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 max-md:min-w-0 max-md:text-base" />
                   {optionsSondage.map((opt, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <input value={opt} onChange={e => modifierOption(i, e.target.value)} placeholder={`Option ${i + 1}`} className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
+                      <input value={opt} onChange={e => modifierOption(i, e.target.value)} placeholder={`Option ${i + 1}`} className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500 max-md:min-w-0 max-md:text-base" />
                       {optionsSondage.length > 2 && <button onClick={() => retirerOption(i)} className="text-gray-500 hover:text-red-400">✕</button>}
                     </div>
                   ))}
                   <div className="flex items-center gap-3">
                     <button onClick={ajouterOption} className="text-gray-400 hover:text-white text-xs font-semibold">+ Ajouter une option</button>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 max-md:flex-wrap">
                     <button onClick={creerSondage} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors">Publier le sondage</button>
                     <button onClick={() => { setCreationSondage(false); setQuestionSondage(""); setOptionsSondage(["", ""]); }} className="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-xl text-sm font-semibold transition-colors">Annuler</button>
                   </div>
@@ -271,9 +306,9 @@ export default function Annonces() {
                         return (
                           <button key={i} onClick={() => voter(s.id, i)} className={`relative w-full text-left rounded-xl border overflow-hidden transition-colors ${choisi ? "border-blue-500" : "border-gray-700 hover:border-gray-600"}`}>
                             <div className="absolute inset-0 bg-blue-600/20" style={{ width: `${pourcent}%` }} />
-                            <div className="relative flex items-center justify-between px-4 py-2.5">
+                            <div className="relative flex items-center justify-between px-4 py-2.5 max-md:gap-2">
                               <span className="text-sm text-white">{choisi ? "✓ " : ""}{opt}</span>
-                              <span className="text-xs text-gray-400">{pourcent}% ({count})</span>
+                              <span className="text-xs text-gray-400 max-md:shrink-0">{pourcent}% ({count})</span>
                             </div>
                           </button>
                         );
@@ -299,8 +334,8 @@ export default function Annonces() {
                     </div>
                   </div>
                   {a.contenu && <p className="text-gray-200 text-sm whitespace-pre-wrap leading-relaxed mb-3">{a.contenu}</p>}
-                  {a.image_url && <img src={a.image_url} className="rounded-xl max-h-96 w-auto mb-3" alt="" />}
-                  <div className="flex items-center gap-2 mt-2">
+                  {a.image_url && <img src={a.image_url} className="rounded-xl max-h-96 w-auto mb-3 max-md:max-w-full max-md:object-contain" alt="" />}
+                  <div className="flex items-center gap-2 mt-2 max-md:flex-wrap">
                     {["❤️","🔥","👍","🎉"].map(emoji => {
                       const ceux = reactions.filter(r => r.annonce_id === a.id && r.emoji === emoji);
                       const jaiReagi = ceux.some(r => r.user_id === userId);
@@ -327,10 +362,10 @@ export default function Annonces() {
         </div>
 
         {isAdmin && (
-          <div className="p-4 border-t border-gray-800 relative">
+          <div className="p-4 border-t border-gray-800 relative max-md:shrink-0 max-md:min-w-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
             {imagePreview && (
-              <div className="mb-3 relative inline-block">
-                <img src={imagePreview} className="h-24 rounded-lg" alt="" />
+              <div className="mb-3 relative inline-block max-md:max-w-full">
+                <img src={imagePreview} className="h-24 rounded-lg max-md:object-contain" alt="" />
                 <button onClick={() => { setImagePreview(""); setImageFile(null); }} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center">✕</button>
               </div>
             )}
@@ -350,7 +385,7 @@ export default function Annonces() {
                 onChange={e => setContenu(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); envoyer(); } }}
                 placeholder="Ecris une annonce..."
-                className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500"
+                className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 max-md:min-w-0 max-md:text-base"
               />
               <button onClick={envoyer} disabled={envoi || (!contenu.trim() && !imageFile)} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors">
                 {envoi ? "..." : "Publier"}
