@@ -1,0 +1,201 @@
+import { useEffect, useLayoutEffect, useRef, useState, Fragment, type PointerEvent } from "react";
+import VisionneusePhoto from "../VisionneusePhoto";
+import { ADMIN_ID, Id, Profil, auteur, nom, participants, reactions, heure, jour } from "./model";
+import { useReactions } from "./useReactions";
+import { useMessages } from "./useMessages";
+import { Composition } from "./Composition";
+import { Icone } from "./Icone";
+import { Panneau, Ancre } from "./Panneau";
+import { Sticker, stickers } from "./Stickers";
+import "./discussion.css";
+
+export function Avatar({profil}: {profil?: Profil}) {
+  const [erreur, echec] = useState("");
+  const url = profil?.avatar_url;
+  return <span aria-hidden="true" className="nz-avatar">
+    {url && erreur !== url ? <img src={url} alt="" onError={()=>echec(url)}/> : Array.from(nom(profil))[0].toUpperCase()}
+  </span>;
+}
+
+type Menu = { cible: Ancre; id: Id; confirmation?: boolean } | { cible: Ancre; participants: true };
+type Props = { moi:string; autre?:Profil; retour?:()=>void };
+
+export default function Discussion({moi, autre, retour}: Props) {
+  const [alerte, signaler] = useState("");
+  const [photo, agrandir] = useState("");
+  const [menu, ouvrir] = useState<Menu | null>(null);
+  const { messages, profils, pret, anciens, attente, precedent, envoyer, retirer, recharger } = useMessages(moi, autre?.id, signaler);
+  const { groupes, basculer } = useReactions(messages, moi, !!autre, signaler);
+  const listeRef = useRef<HTMLDivElement>(null);
+  const suivreLeBas = useRef(true);
+  const contenu = useRef<HTMLDivElement>(null);
+  const decalage = useRef<number | null>(null);
+  const [remonte, fleche] = useState(false);
+  const appui = useRef<{x:number;y:number;timer:number} | null>(null);
+  const ignoreClic = useRef(false);
+  const membres = participants(messages);
+  const cible = menu && "id" in menu ? messages.find(m=>m.id===menu.id) : null;
+
+  useLayoutEffect(() => {
+    const liste = listeRef.current!;
+    const taille = new ResizeObserver(() => {
+      if (suivreLeBas.current && liste.clientHeight) liste.scrollTop = liste.scrollHeight;
+    });
+    taille.observe(contenu.current!);
+    taille.observe(liste);
+    return () => taille.disconnect();
+  }, [listeRef, suivreLeBas]);
+
+  useLayoutEffect(() => {
+    const liste = listeRef.current!;
+    if (decalage.current !== null) {
+      liste.scrollTop = liste.scrollHeight - decalage.current;
+      decalage.current = null;
+    } else if (suivreLeBas.current) liste.scrollTop = liste.scrollHeight;
+  }, [messages, listeRef, suivreLeBas]);
+
+  useEffect(() => {
+    if (!alerte || !pret) return;
+    const t = setTimeout(()=>signaler(""), 5000);
+    return () => clearTimeout(t);
+  }, [alerte,pret]);
+
+  function annuler() {
+    if (appui.current) window.clearTimeout(appui.current.timer);
+    appui.current = null;
+  }
+  useEffect(()=>annuler, []);
+  function maintenir(e: PointerEvent<HTMLElement>, id: Id) {
+    annuler();
+    ignoreClic.current = false;
+    if (e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest("button:not(.nz-photo)")) return;
+    const cible = e.currentTarget.getBoundingClientRect();
+    appui.current = { x:e.clientX, y:e.clientY, timer:window.setTimeout(()=>{
+      ignoreClic.current = true;
+      ouvrir({id,cible});
+    },480) };
+  }
+  function bas() {
+    suivreLeBas.current = true;
+    const liste = listeRef.current!;
+    liste.scrollTop = liste.scrollHeight;
+    fleche(false);
+  }
+
+  return <section className="nz-fil" aria-label={autre ? "Chat privé" : "Communauté"}>
+    <header className="nz-entete">
+      {autre ? <>
+        {retour && <button className="nz-outil nz-retour" aria-label="Retour aux conversations" onClick={retour}><Icone type="retour"/></button>}
+        <Avatar profil={autre}/>
+        <div className="nz-identite"><h1>{nom(autre)}</h1><p><Icone type="prive" taille={13}/> Chat privé</p></div>
+      </> : <>
+        <span className="nz-salon"><Icone type="salon" taille={23}/></span>
+        <div className="nz-identite"><h1>Communauté</h1><p>Nezro Academy</p></div>
+        <button className="nz-participants" onClick={e=>ouvrir({participants:true, cible:e.currentTarget.getBoundingClientRect()})}
+          aria-haspopup="dialog" aria-label={`Participants récents (${membres.length})`} title="Participants récents">
+          <span className="nz-pile">{membres.slice(0,3).map(id=><Avatar key={id} profil={profils[id]}/>)}</span>
+          <Icone type="groupe" taille={18}/>{membres.length}<Icone type="bas" taille={14}/>
+        </button>
+      </>}
+    </header>
+    <div className="nz-corps">
+      <div className="yma-fil-mobile nz-scroll" ref={listeRef} tabIndex={0} aria-label="Messages"
+        onScroll={e=>{
+          annuler();
+          const l = e.currentTarget;
+          if (!l.clientHeight) return;
+          const distance = l.scrollHeight - l.scrollTop - l.clientHeight;
+          suivreLeBas.current = distance <= 6;
+          fleche(distance > 180);
+        }}>
+        <div className="nz-liste" ref={contenu}>
+          {anciens && <button className="nz-avant" disabled={attente} onClick={()=>void precedent(()=>{
+            const l = listeRef.current!;
+            suivreLeBas.current = false;
+            decalage.current = l.scrollHeight - l.scrollTop;
+          })}>{attente ? "Chargement…" : "Voir les messages précédents"}</button>}
+          {!pret && !alerte && <p className="nz-vide" role="status">Chargement…</p>}
+          {pret && !messages.length && <div className="nz-vide">
+            <Icone type={autre ? "prive" : "salon"} taille={32}/>
+            <strong>{autre ? nom(autre) : "Communauté"}</strong>
+            <p>Envoie le premier message ou un sticker.</p>
+          </div>}
+          {messages.map((m,i)=>{
+            const id = auteur(m);
+            const profil = profils[id];
+            const precedent = messages[i-1];
+            const date = jour(m.created_at);
+            const nouveauJour = !precedent || jour(precedent.created_at) !== date;
+            const suite = !nouveauJour && auteur(precedent) === id && Date.parse(m.created_at)-Date.parse(precedent.created_at)<180000;
+            const sticker = stickers.find(s=>s.code === m.content);
+            const groupe = groupes.get(m.id);
+            return <Fragment key={m.id}>
+              {nouveauJour && <div className="nz-date">{date}</div>}
+              <article className={"nz-message" + (suite ? " nz-suite" : "")}
+                onPointerDown={e=>maintenir(e, m.id)} onPointerUp={annuler} onPointerCancel={annuler}
+                onPointerMove={e=>{
+                  const a = appui.current;
+                  if (a && Math.hypot(a.x - e.clientX, a.y - e.clientY)>9) annuler();
+                }}
+                onContextMenu={e=>{ if (appui.current || ignoreClic.current) e.preventDefault(); }}
+                onClickCapture={e=>{ if (ignoreClic.current && e.detail) { ignoreClic.current=false; e.preventDefault(); e.stopPropagation(); } }}>
+                {suite ? <time className="nz-petite-heure" dateTime={m.created_at}>{heure(m.created_at)}</time> : <Avatar profil={profil}/>}
+                <div className="nz-texte">
+                  {!suite && <div className="nz-auteur">
+                    <strong className={id===moi ? "nz-moi" : ""}>{nom(profil)}</strong>
+                    {id === ADMIN_ID && <span>Admin</span>}
+                    <time dateTime={m.created_at}>{heure(m.created_at)}</time>
+                  </div>}
+                  {m.image_url && <button className="nz-photo" aria-haspopup="dialog" aria-label="Agrandir la photo" onClick={()=>agrandir(m.image_url!)}>
+                    <img alt="" src={m.image_url} draggable={false}/>
+                  </button>}
+                  {sticker ? <Sticker item={sticker}/> : m.content && <p>{m.content}</p>}
+                  {groupe && <div className="nz-compteurs">
+                    {[...groupe].map(([emoji, utilisateurs])=>{
+                      const moiAussi = utilisateurs.has(moi);
+                      const noms = [...utilisateurs].map(uid=>uid===moi ? "Toi" : nom(profils[uid])).slice(0,8).join(", ");
+                      return <button type="button" key={emoji} aria-pressed={moiAussi} title={noms}
+                        aria-label={`${emoji} · ${utilisateurs.size} · ${moiAussi ? "Retirer" : "Ajouter"} ma réaction`}
+                        onClick={()=>void basculer(m.id,emoji)}><span>{emoji}</span>{utilisateurs.size}</button>;
+                    })}
+                  </div>}
+                </div>
+                <button className="nz-outil nz-reagir" title="Réagir et plus" aria-label="Réagir et plus" aria-haspopup="dialog"
+                  onClick={e=>ouvrir({id:m.id,cible:e.currentTarget.getBoundingClientRect()})}><Icone type="reagir" taille={19}/></button>
+              </article>
+            </Fragment>;
+          })}
+        </div>
+      </div>
+      {remonte && <button className="nz-bas" onClick={bas} aria-label="Revenir en bas"><Icone type="bas"/></button>}
+    </div>
+    {alerte && <div className="nz-erreur" role="alert">{alerte}
+      {!pret ? <button onClick={()=>{signaler(""); recharger();}}>Réessayer</button> :
+        <button onClick={()=>signaler("")} aria-label="Fermer"><Icone type="fermer" taille={16}/></button>}
+    </div>}
+    <Composition prive={!!autre} signaler={signaler} envoyer={async (texte, fichier)=>{
+      await envoyer(texte,fichier);
+      suivreLeBas.current = true;
+      requestAnimationFrame(()=>{ if (listeRef.current) bas(); });
+    }}/>
+    {menu && "participants" in menu && <Panneau titre="Participants récents" cible={menu.cible} fermer={()=>ouvrir(null)}>
+      <p className="nz-info">{membres.length ? "Du plus récent au plus ancien" : "Personne n’a encore écrit ici."}</p>
+      <ul className="nz-membres">{membres.map(id=><li key={id}><Avatar profil={profils[id]}/>
+        <strong>{nom(profils[id])}</strong>{id===moi && <small>Toi</small>}</li>)}</ul>
+    </Panneau>}
+    {menu && "id" in menu && cible && <Panneau titre={menu.confirmation ? "Supprimer ce message ?" : "Réagir"} cible={menu.cible} fermer={()=>ouvrir(null)}>
+      {menu.confirmation ? <div className="nz-choix">
+        <button onClick={()=>ouvrir(null)}>Annuler</button>
+        <button className="nz-danger" onClick={()=>{ouvrir(null);void retirer(cible.id);}}>Supprimer</button>
+      </div> : <>
+        <div className="nz-emojis">{reactions.map(e=>
+          <button key={e} type="button" aria-pressed={!!groupes.get(cible.id)?.get(e)?.has(moi)}
+            aria-label={"Réagir avec " + e} onClick={()=>{ouvrir(null);void basculer(cible.id,e);}}>{e}</button>
+        )}</div>
+        {(autre ? auteur(cible)===moi : moi===ADMIN_ID) &&
+          <button className="nz-danger" onClick={()=>ouvrir({...menu, confirmation:true})}><Icone type="poubelle" taille={16}/>Supprimer le message</button>}
+      </>}
+    </Panneau>}
+    {photo && <VisionneusePhoto src={photo} onClose={()=>agrandir("")}/>}
+  </section>;
+}
