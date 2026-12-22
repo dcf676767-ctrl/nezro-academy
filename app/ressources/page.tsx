@@ -143,7 +143,7 @@ export default function Ressources() {
   });
 
   return (
-    <div className="flex min-h-screen bg-gray-950">
+    <div className="yma-page-mobile flex min-h-screen bg-gray-950">
       <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
         <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">🛠️ Ressources</h1>
         <p className="text-gray-400 mb-8 text-center">{ressources.length} outils sélectionnés pour faire exploser ta chaîne</p>
@@ -155,7 +155,7 @@ export default function Ressources() {
         <div className="flex flex-wrap gap-2 mb-8">
           {categories.map(cat => (
             <button key={cat} onClick={() => setCatActive(cat)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${catActive === cat ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"}`}>
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all max-md:max-w-full ${catActive === cat ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"}`}>
               {cat}
             </button>
           ))}

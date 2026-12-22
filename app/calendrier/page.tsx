@@ -90,22 +90,22 @@ export default function Calendrier() {
   const evenementsJourSelectionne = selectedDay ? evenements.filter(e => e.date === selectedDay) : [];
 
   return (
-    <div className="flex min-h-screen bg-gray-950">
-      <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
+    <div className="yma-page-mobile flex min-h-screen bg-gray-950">
+      <main className="flex-1 md:ml-64 p-8 max-md:px-4 pt-4 md:pt-8 module-enter-page">
         <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">📅 Calendrier</h1>
         <p className="text-gray-400 mb-8 text-center">Lives, deadlines et événements de la communauté</p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="col-span-2 bg-gray-900 border border-gray-800 rounded-2xl p-6">
+          <div className="md:col-span-2 max-md:min-w-0 max-md:p-3 bg-gray-900 border border-gray-800 rounded-2xl p-6">
             <div className="flex items-center justify-between mb-6">
               <button onClick={() => changerMois(-1)} className="text-gray-400 hover:text-white text-xl px-3 py-1 rounded-lg hover:bg-gray-800 transition-all">←</button>
-              <h2 className="text-xl font-bold text-white">{MOIS[moisIdx]} {annee}</h2>
+              <h2 className="text-xl font-bold text-white max-md:text-base">{MOIS[moisIdx]} {annee}</h2>
               <button onClick={() => changerMois(1)} className="text-gray-400 hover:text-white text-xl px-3 py-1 rounded-lg hover:bg-gray-800 transition-all">→</button>
             </div>
-            <div className="grid grid-cols-7 gap-2 mb-2">
+            <div className="grid grid-cols-7 gap-2 max-md:gap-1 mb-2">
               {JOURS.map(j => <p key={j} className="text-center text-xs font-semibold text-gray-500 uppercase">{j}</p>)}
             </div>
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-2 max-md:gap-1">
               {cases.map((d, i) => {
                 if (d === null) return <div key={i} />;
                 const evs = evenementsDuJour(d);
@@ -126,7 +126,7 @@ export default function Calendrier() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 max-md:min-w-0">
             <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
               <h3 className="font-bold text-white mb-4">🔥 Prochains événements</h3>
               {prochains.length === 0 && <p className="text-sm text-gray-500">Aucun événement à venir.</p>}

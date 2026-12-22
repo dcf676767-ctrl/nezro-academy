@@ -125,7 +125,14 @@ export default function Programme() {
     const cible = y;
     window.scrollTo(0, cible);
     const ids = [50, 150, 300, 600].map(d => window.setTimeout(() => window.scrollTo(0, cible), d));
-    return () => ids.forEach(t => window.clearTimeout(t));
+    const arreter = () => ids.forEach(t => window.clearTimeout(t));
+    if (!window.matchMedia("(min-width: 48rem)").matches) {
+      window.addEventListener("touchstart", arreter, { once: true, passive: true });
+    }
+    return () => {
+      arreter();
+      window.removeEventListener("touchstart", arreter);
+    };
   }, []);
   useLayoutEffect(() => {
     try {
@@ -138,7 +145,7 @@ export default function Programme() {
     try { sessionStorage.setItem("programme_progression", JSON.stringify(progression)); } catch {}
   }, [progression]);
   return (
-    <div className="flex min-h-screen bg-gray-950 text-white">
+    <div className="yma-page-mobile flex min-h-screen bg-gray-950 text-white">
       <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
         <div className="flex flex-col items-center mb-8">
           <div className="glow-title-wrap">
@@ -151,7 +158,7 @@ export default function Programme() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {modules.map((mod, modIndex) => (
             <button key={mod.id} id={`module-${mod.id}`} onClick={(e) => { if ((mod as any).locked) return; handleClick(e, mod.id); }}
-              className="relative group text-left rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:scale-105 active:scale-95 card-frame"
+              className="relative group text-left rounded-2xl transition-all duration-300 md:hover:-translate-y-2 md:hover:scale-105 md:active:scale-95 card-frame"
               style={{
                 padding:"2px",
                 boxShadow:"0 0 25px rgba(59,130,246,0.6), 0 0 60px rgba(59,130,246,0.2)",

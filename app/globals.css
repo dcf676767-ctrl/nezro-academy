@@ -266,7 +266,7 @@ html, body {
 /* sidebar-fit : les liens se partagent la hauteur disponible sur les écrans courts */
 @media (max-width: 767px) and (max-height: 820px) {
   aside.fixed.left-0 > div:first-child { margin-top: 8px; margin-bottom: 0; }
-  aside.fixed.left-0 nav { padding: 4px 12px; gap: 6px; overflow-y: hidden; justify-content: space-evenly; }
+  aside.fixed.left-0 nav { padding: 4px 12px; gap: 6px; overflow-y: auto; justify-content: space-evenly; }
   aside.fixed.left-0 nav > button { flex: 1 1 0; min-height: 26px; max-height: 48px; padding-top: 0; padding-bottom: 0; }
   aside.fixed.left-0 > div.relative > div.border-t { padding: 8px 12px; }
   aside.fixed.left-0 .bg-gray-800.p-4 { padding: 8px 12px; }
@@ -485,6 +485,43 @@ body::before {
     overscroll-behavior-x: none;
     touch-action: pan-y pinch-zoom;
   }
+}
+
+/* Écrans du menu : conserver le défilement natif et la position du programme. */
+@media (width < 48rem) {
+  html:has(.yma-page-mobile) { overscroll-behavior-y: none; }
+  .yma-page-mobile {
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
+    touch-action: pan-y pinch-zoom;
+    overflow-wrap: anywhere;
+  }
+  .yma-page-mobile > main { min-width: 0; max-width: 100%; }
+  .yma-page-mobile :is(input, textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  /* Les fils et le menu ont leur propre zone de défilement. */
+  .yma-fil-mobile, .yma-menu-mobile > nav {
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    touch-action: pan-y pinch-zoom;
+    overflow-wrap: anywhere;
+  }
+  .yma-fil-mobile > * { min-width: 0; flex-shrink: 0; }
+  .yma-menu-mobile { height: 100dvh; bottom: auto; touch-action: pan-y pinch-zoom; }
+}
+
+/* En paysage, garder tous les liens et le bouton du profil accessibles. */
+@media (width < 48rem) and (height < 35rem) {
+  .yma-menu-mobile { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
+  .yma-menu-mobile > * { flex-shrink: 0; }
+  aside.fixed.yma-menu-mobile > nav { flex: none; overflow: visible; }
 }
 
 /* yma-chat-zone : chat communaute stable sur mobile (pas de defilement lateral) */

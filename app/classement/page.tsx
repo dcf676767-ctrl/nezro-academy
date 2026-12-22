@@ -21,24 +21,24 @@ export default function Classement() {
   }, []);
   const medals = ["🥇","🥈","🥉"];
   return (
-    <div className="flex min-h-screen bg-gray-950 text-white">
-      <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
+    <div className="yma-page-mobile flex min-h-screen bg-gray-950 text-white">
+      <main className="flex-1 md:ml-64 p-8 max-md:px-4 pt-4 md:pt-8 module-enter-page">
         <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">🏆 Classement</h1>
         <p className="text-gray-400 mb-8 text-center">Les membres les plus avancés</p>
         <div className="flex flex-col gap-3 max-w-2xl">
           {classement.map((m,i) => (
-            <div key={m.id} className={`flex items-center gap-4 bg-gray-900 border rounded-2xl p-4 transition-all ${i===0?"border-yellow-500":i===1?"border-gray-400":i===2?"border-orange-400":"border-gray-800"}`}>
+            <div key={m.id} className={`flex items-center gap-4 max-md:gap-2 bg-gray-900 border rounded-2xl p-4 transition-all ${i===0?"border-yellow-500":i===1?"border-gray-400":i===2?"border-orange-400":"border-gray-800"}`}>
               <span className="text-2xl w-8 text-center">{medals[i]||`${i+1}`}</span>
               <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden flex-shrink-0">
                 {m.avatar_url ? <img src={m.avatar_url} className="w-10 h-10 object-cover rounded-full" alt="avatar" /> : <span className="text-white font-bold">{m.nom?.[0]?.toUpperCase()||"?"}</span>}
               </div>
-              <div className="flex-1">
+              <div className="flex-1 max-md:min-w-0">
                 <p className="font-semibold text-white mb-1">{m.nom||"Membre"}</p>
                 <div className="w-full bg-gray-800 rounded-full h-1.5">
                   <div className="h-1.5 rounded-full transition-all" style={{width:`${Math.min(m.pct,100)}%`, background:m.pct>=100?"#22c55e":m.pct>=50?"#f97316":"#ef4444"}} />
                 </div>
               </div>
-              <div className="text-blue-400 font-bold text-lg">{m.pct}%</div>
+              <div className="text-blue-400 font-bold text-lg max-md:shrink-0">{m.pct}%</div>
             </div>
           ))}
         </div>

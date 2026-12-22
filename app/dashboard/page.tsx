@@ -71,7 +71,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-950">
+    <div className="yma-page-mobile flex min-h-screen bg-gray-950">
       <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
         <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">📊 Dashboard</h1>
         <p className="text-gray-400 mb-8 text-center">Bienvenue {nom} — suis ta progression dans le programme</p>
@@ -142,9 +142,9 @@ export default function Dashboard() {
               const pct = progressionParModule[m.id] || 0;
               return (
                 <div key={m.id}>
-                  <div className="flex justify-between text-sm mb-1.5">
+                  <div className="flex justify-between text-sm mb-1.5 max-md:gap-2">
                     <span className="text-gray-300 font-medium">{m.titre}</span>
-                    <span className="text-gray-400">{pct}%</span>
+                    <span className="text-gray-400 max-md:shrink-0">{pct}%</span>
                   </div>
                   <div className="w-full bg-gray-800 rounded-full h-2.5">
                     <div className="h-2.5 rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: getColor(pct) }} />

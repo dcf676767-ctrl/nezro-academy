@@ -1,4 +1,5 @@
 "use client";
+import { surMobile, useFilMobile } from "../lib/useFilMobile";
 import { useState, useEffect, useRef } from "react";
 import VisionneusePhoto from "../components/VisionneusePhoto";
 import { supabase } from "../lib/supabase";
@@ -19,6 +20,7 @@ export default function Chat() {
   const [pageReady, setPageReady] = useState(false);
   const [nonLusParMembre, setNonLusParMembre] = useState<any>({});
   const [reactions, setReactions] = useState<any[]>([]);
+  const { listeRef, suivreLeBas } = useFilMobile(messages, selectedUser?.id);
   const bottomRef = useRef<HTMLDivElement>(null);
   const toggleReaction = async (messageId: string, emoji: string) => {
     const existe = reactions.find(r => r.message_id === messageId && r.user_id === moiId && r.emoji === emoji);
@@ -97,11 +99,12 @@ export default function Chat() {
   }, [moiId, selectedUser]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!surMobile()) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   const envoyer = async () => {
     if (!newMsg.trim() || !selectedUser) return;
+    suivreLeBas.current = true;
     await supabase.from("messages").insert({ sender_id: moiId, receiver_id: selectedUser.id, content: newMsg.trim() });
     setNewMsg("");
   };
@@ -109,6 +112,7 @@ export default function Chat() {
   const envoyerPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !selectedUser) return;
+    suivreLeBas.current = true;
     setUploading(true);
     const path = `chat/${Date.now()}-${file.name}`;
     await supabase.storage.from("chat-images").upload(path, file);
@@ -120,15 +124,15 @@ export default function Chat() {
   const formatHeure = (ts: string) => new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div className="flex bg-transparent text-white overflow-hidden w-full" style={{height:"100dvh", touchAction:"pan-y", overscrollBehaviorX:"none"}}>
-      <main className="flex-1 md:ml-64 flex flex-col md:flex-row overflow-hidden module-enter-page" style={{height:"100dvh"}} >
+    <div className="flex bg-transparent text-white overflow-hidden w-full max-md:fixed max-md:inset-x-0 max-md:top-0" style={{height:"100dvh", touchAction:"pan-y", overscrollBehaviorX:"none"}}>
+      <main className="flex-1 md:ml-64 max-md:min-w-0 flex flex-col md:flex-row overflow-hidden module-enter-page" style={{height:"100dvh"}} >
         {isAdmin && (
           <div className={`${vueMobile === "conversation" ? "hidden" : "flex"} md:flex w-full md:w-72 border-r border-gray-800 flex-col shrink-0 pt-3 md:pt-0`} style={{height: vueMobile === "liste" ? "100%" : "auto"}}>
             <div className="px-4 pt-1 pb-4 md:pt-8 border-b border-gray-800">
-              <h1 className="text-3xl md:text-2xl font-bold text-white mb-2 text-center">💬 Conversations</h1>
+              <h1 className="text-3xl md:text-2xl font-bold text-white mb-2 text-center max-md:px-10 max-md:text-2xl">💬 Conversations</h1>
               <p className="text-gray-400 text-center">{membres.length} membres</p>
             </div>
-            <div className="flex-1 overflow-y-scroll pb-20" style={{WebkitOverflowScrolling:"touch"}}>
+            <div className="yma-fil-mobile flex-1 overflow-y-scroll pb-20" style={{WebkitOverflowScrolling:"touch"}}>
               {membres.map(m => (
                 <button key={m.id} onClick={() => { setSelectedUser(m); setVueMobile("conversation"); setNonLusParMembre((prev: any) => { const n = {...prev}; delete n[m.id]; return n; }); }}
                   className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-800 transition-all text-left ${selectedUser?.id === m.id ? "bg-gray-800 border-l-2 border-blue-500" : ""}`}>
@@ -155,12 +159,12 @@ export default function Chat() {
                 <div className="w-10 h-10 rounded-full bg-blue-700 flex items-center justify-center font-bold overflow-hidden">
                   {selectedUser.avatar_url ? <img src={selectedUser.avatar_url} className="w-full h-full object-cover" /> : selectedUser.nom?.[0]?.toUpperCase() || "?"}
                 </div>
-                <div>
-                  <p className="font-bold text-white">{selectedUser.nom || "Sans nom"}</p>
+                <div className="max-md:min-w-0">
+                  <p className="font-bold text-white max-md:truncate">{selectedUser.nom || "Sans nom"}</p>
                   <p className="text-xs text-gray-400">{selectedUser.id === ADMIN_ID ? "👑 Admin" : "Membre"}</p>
                 </div>
               </div>
-              <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 md:px-6 py-4 flex flex-col gap-3">
+              <div ref={listeRef} className="yma-fil-mobile flex-1 overflow-y-auto overflow-x-hidden px-3 md:px-6 py-4 flex flex-col gap-3">
                 {msgsLoaded && messages.length === 0 && (
                   <div className="text-center py-16 text-gray-500">
                     <p className="text-4xl mb-3">💬</p>
@@ -176,16 +180,16 @@ export default function Chat() {
                         {profiles[msg.sender_id]?.avatar_url ? <img src={profiles[msg.sender_id].avatar_url} className="w-full h-full object-cover" /> : profiles[msg.sender_id]?.nom?.[0]?.toUpperCase() || "?"}
                       </div>
                       <div className={`relative max-w-[78%] md:max-w-sm min-w-0 flex flex-col gap-1 ${isMe ? "items-end" : "items-start"}`}>
-                        <div className={`flex items-center gap-1 ${isMe ? "flex-row-reverse" : ""}`}>
+                        <div className={`flex items-center gap-1 max-md:max-w-full ${isMe ? "flex-row-reverse" : ""}`}>
                           {msg.image_url ? (
                             <button
                               type="button"
                               aria-label="Agrandir la photo"
                               aria-haspopup="dialog"
-                              className="cursor-zoom-in rounded-2xl"
+                              className="cursor-zoom-in rounded-2xl max-md:min-w-0"
                               onClick={() => setImageOuverte(msg.image_url)}
                             >
-                              <img src={msg.image_url} alt="" className="max-w-[200px] max-h-64 object-cover md:max-w-xs rounded-2xl border border-gray-700" />
+                              <img src={msg.image_url} alt="" className="max-w-[200px] max-md:max-w-[min(200px,100%)] max-h-64 object-cover md:max-w-xs rounded-2xl border border-gray-700" />
                             </button>
                           ) : (
                             <div className={`px-4 py-2 rounded-2xl text-[13px] md:text-sm [overflow-wrap:anywhere] min-w-0 ${isMe ? "bg-blue-600 rounded-br-sm" : "bg-gray-800 rounded-bl-sm"}`}>
@@ -196,7 +200,7 @@ export default function Chat() {
                             <button onClick={() => deleteMessage(msg.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-red-400 text-xs">🗑️</button>
                           )}
                         </div>
-                        <div className="flex gap-1">
+                        <div className="flex gap-1 max-md:max-w-full max-md:flex-wrap">
                           {["❤️","🔥","👍","🎉"].map(emoji => {
                             const ceux = reactions.filter(r => r.message_id === msg.id && r.emoji === emoji);
                             if (ceux.length === 0) return null;
@@ -221,13 +225,13 @@ export default function Chat() {
                 })}
                 <div ref={bottomRef} />
               </div>
-              <div className="border-t border-gray-800 px-6 py-4 flex gap-3 items-center">
+              <div className="border-t border-gray-800 px-6 py-4 flex gap-3 items-center max-md:px-3 max-md:shrink-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <button onClick={() => fileRef.current?.click()} className="text-gray-400 hover:text-white transition-all text-xl">📷</button>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={envoyerPhoto} />
                 <input value={newMsg} onChange={e => setNewMsg(e.target.value)} onKeyDown={e => e.key === "Enter" && envoyer()}
                   placeholder={uploading ? "Upload en cours..." : "Écris un message..."}
                   disabled={uploading}
-                  className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500" style={{fontSize:"16px"}} />
+                  className="flex-1 max-md:min-w-0 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500" style={{fontSize:"16px"}} />
                 <button onClick={envoyer} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-bold transition-all">➤</button>
               </div>
             </>
