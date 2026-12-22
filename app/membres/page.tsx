@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 
-const badges = ["🚀 En programme", "⚡ Actif", "🎯 Motivé", "🔥 En progression", "💪 Déterminé", "⭐ Engagé"];
 
 export default function Membres() {
   const [membres, setMembres] = useState<any[]>([]);
@@ -17,7 +16,7 @@ export default function Membres() {
     });
     supabase.from("profiles").select("*").eq("statut", "accepte").then(({ data }) => {
       if (!data) return;
-      const avecBadge = data.map((m: any, i: number) => ({ ...m, badge: badges[i % badges.length] }));
+      const avecBadge = data;
       setAdmins(avecBadge.filter((m: any) => m.role === "admin"));
       setTotalMembres(avecBadge.filter((m: any) => m.role !== "admin").length);
       setMembres(avecBadge.filter((m: any) => m.role !== "admin").slice(0, 30));
@@ -27,7 +26,7 @@ export default function Membres() {
 
   const Avatar = ({ m, size = "w-14 h-14" }: { m:any, size?: string }) => (
     <div className={`relative ${size} rounded-full bg-blue-600 flex items-center justify-center overflow-hidden flex-shrink-0`}>
-      {m.avatar_url ? <img src={m.avatar_url} className={`${size} object-cover rounded-full`} alt="av" /> : 
+      {m.avatar_url ? <><span className="absolute font-bold text-white">{Array.from<string>(m.nom || "?")[0].toUpperCase()}</span><img src={m.avatar_url} className={`relative ${size} object-cover rounded-full`} alt="" onError={e => { e.currentTarget.style.display = "none"; }} /></> : 
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#9ca3af" className="w-full h-full" style={{marginTop:"4px"}}><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>}
       {m.id === moiId && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-gray-900 rounded-full" />}
     </div>
@@ -50,7 +49,6 @@ export default function Membres() {
                       <Avatar m={m} />
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-white text-lg mb-1">{m.nom || "Sans nom"}</p>
-                        <span className="text-xs bg-blue-600/20 text-blue-400 border border-blue-500/30 px-2 py-1 rounded-full">{m.badge}</span>
                       </div>
                       <span className="text-gray-500 text-sm flex-shrink-0">#{i + 1}</span>
                     </div>
