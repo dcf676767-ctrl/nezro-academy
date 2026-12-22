@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
 
 const _sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
@@ -13,6 +14,13 @@ export default function Communaute() {
   const [newMsg, setNewMsg] = useState("");
   const [moiId, setMoiId] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [imageOuverte, setImageOuverte] = useState("");
+
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => { if (e.key === "Escape") setImageOuverte(""); };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, []);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -114,7 +122,7 @@ export default function Communaute() {
                     <span className="text-xs text-gray-500">{formatHeure(msg.created_at)}</span>
                   </div>
                   {msg.image_url ? (
-                    <img src={msg.image_url} className="max-w-[320px] max-h-[26rem] object-cover md:max-w-sm rounded-2xl border border-gray-700 cursor-pointer" onClick={() => window.open(msg.image_url)} />
+                    <img src={msg.image_url} className="max-w-[320px] max-h-[26rem] object-cover md:max-w-sm rounded-2xl border border-gray-700 cursor-pointer" onClick={() => setImageOuverte(msg.image_url)} />
                   ) : (
                     <p className="text-gray-200 text-sm">{msg.content}</p>
                   )}
@@ -142,6 +150,13 @@ export default function Communaute() {
           <button onClick={envoyer} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-4 py-3 font-bold shrink-0">➤</button>
         </div>
       </main>
+      {imageOuverte && createPortal(
+        <div onClick={() => setImageOuverte("")} className="fixed inset-0 bg-black/90 flex items-center justify-center p-6" style={{zIndex:9999}}>
+          <button aria-label="Fermer" className="absolute top-4 right-4 w-11 h-11 rounded-full bg-gray-800 hover:bg-gray-700 text-white text-xl">✕</button>
+          <img src={imageOuverte} alt="" onClick={e => e.stopPropagation()} className="max-w-full max-h-full object-contain rounded-lg" />
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
