@@ -25,7 +25,7 @@ export default function Membres() {
   }, []);
 
   const Avatar = ({ m, size = "w-14 h-14" }: { m:any, size?: string }) => (
-    <div className={`relative ${size} rounded-full bg-blue-600 flex items-center justify-center overflow-hidden flex-shrink-0`}>
+    <div className={`relative ${size} rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0`}>
       {m.avatar_url ? <><span className="absolute font-bold text-white">{Array.from<string>(m.nom || "?")[0].toUpperCase()}</span><img src={m.avatar_url} className={`relative ${size} object-cover rounded-full`} alt="" onError={e => { e.currentTarget.style.display = "none"; }} /></> : 
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#9ca3af" className="w-full h-full" style={{marginTop:"4px"}}><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>}
       {m.id === moiId && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-gray-900 rounded-full" />}
