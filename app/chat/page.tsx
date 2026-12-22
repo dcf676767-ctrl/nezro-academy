@@ -13,6 +13,8 @@ export default function Chat() {
   const [newMsg, setNewMsg] = useState("");
   const [moiId, setMoiId] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [imageOuverte, setImageOuverte] = useState("");
+  const apercuRef = useRef<HTMLDialogElement>(null);
   const [msgsLoaded, setMsgsLoaded] = useState(false);
   const [pageReady, setPageReady] = useState(false);
   const [nonLusParMembre, setNonLusParMembre] = useState<any>({});
@@ -176,7 +178,18 @@ export default function Chat() {
                       <div className={`relative max-w-[78%] md:max-w-sm min-w-0 flex flex-col gap-1 ${isMe ? "items-end" : "items-start"}`}>
                         <div className={`flex items-center gap-1 ${isMe ? "flex-row-reverse" : ""}`}>
                           {msg.image_url ? (
-                            <img src={msg.image_url} className="max-w-[200px] max-h-64 object-cover md:max-w-xs rounded-2xl border border-gray-700 cursor-pointer" onClick={() => window.open(msg.image_url)} />
+                            <button
+                              type="button"
+                              aria-label="Agrandir la photo"
+                              aria-haspopup="dialog"
+                              className="cursor-zoom-in rounded-2xl"
+                              onClick={() => {
+                                setImageOuverte(msg.image_url);
+                                apercuRef.current?.showModal();
+                              }}
+                            >
+                              <img src={msg.image_url} alt="" className="max-w-[200px] max-h-64 object-cover md:max-w-xs rounded-2xl border border-gray-700" />
+                            </button>
                           ) : (
                             <div className={`px-4 py-2 rounded-2xl text-[13px] md:text-sm [overflow-wrap:anywhere] min-w-0 ${isMe ? "bg-blue-600 rounded-br-sm" : "bg-gray-800 rounded-bl-sm"}`}>
                               {msg.content}
@@ -234,6 +247,27 @@ export default function Chat() {
           )}
         </div>
       </main>
+      <dialog
+        ref={apercuRef}
+        aria-label="Aperçu de la photo"
+        className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none items-center justify-center overflow-hidden overscroll-contain bg-black/90 px-4 py-16 open:flex backdrop:bg-transparent"
+        onClose={() => setImageOuverte("")}
+        onClick={e => {
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        <button
+          type="button"
+          aria-label="Fermer"
+          className="absolute top-4 right-4 h-11 w-11 rounded-full bg-gray-800 text-xl text-white hover:bg-gray-700 cursor-pointer"
+          onClick={() => apercuRef.current?.close()}
+        >
+          ✕
+        </button>
+        {imageOuverte && (
+          <img src={imageOuverte} alt="Photo du chat privé" className="max-h-full max-w-full object-contain rounded-lg" />
+        )}
+      </dialog>
     </div>
   );
 }
