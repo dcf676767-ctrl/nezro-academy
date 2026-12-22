@@ -201,7 +201,7 @@ export default function Sidebar() {
     { href: "/classement", label: "Classement", emoji: "🏆" },
     { href: "/calendrier", label: "Calendrier", emoji: "📅", badge: calendrierNonVu },
     { href: "/assistant", label: "Assistant IA", emoji: "🤖" },
-    { href: "/chat", label: "Chat", emoji: "💬", badge: chatNonLus },
+    { href: "/chat", label: "Chat privé", emoji: "💬", badge: chatNonLus },
     { href: "/communaute", label: "Communauté", emoji: "🌐", badge: communauteNonLu },
   ];
 
