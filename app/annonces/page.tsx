@@ -26,6 +26,7 @@ export default function Annonces() {
   const [creationSondage, setCreationSondage] = useState(false);
   const [questionSondage, setQuestionSondage] = useState("");
   const [optionsSondage, setOptionsSondage] = useState(["", ""]);
+  const [avatarAdmin, setAvatarAdmin] = useState("");
 
   useEffect(() => {
     setTimeout(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, 200);
@@ -66,6 +67,8 @@ export default function Annonces() {
       chargerAnnonces();
       chargerReactions();
       chargerSondages();
+      const { data: admin } = await supabase.from("profiles").select("avatar_url").eq("email", "dcf676767@gmail.com").single();
+      setAvatarAdmin(admin?.avatar_url || "");
 
     });
 
@@ -288,7 +291,7 @@ export default function Annonces() {
                   )}
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden flex-shrink-0">
-                      {a.auteur_avatar ? <img src={a.auteur_avatar} className="w-9 h-9 object-cover rounded-full" alt="" /> : <span className="text-white text-sm font-bold">N</span>}
+                      {avatarAdmin || a.auteur_avatar ? <img src={avatarAdmin || a.auteur_avatar} className="w-9 h-9 object-cover rounded-full" alt="" /> : <span className="text-white text-sm font-bold">N</span>}
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-white">{a.auteur_nom} <span className="text-yellow-400 text-xs">👑 Admin</span></p>
