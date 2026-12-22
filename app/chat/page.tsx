@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import VisionneusePhoto from "../components/VisionneusePhoto";
 import { supabase } from "../lib/supabase";
 
 const ADMIN_ID = "cc055cc7-0c49-44e4-a81b-bd3f7dc74f55";
@@ -14,7 +15,6 @@ export default function Chat() {
   const [moiId, setMoiId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [imageOuverte, setImageOuverte] = useState("");
-  const apercuRef = useRef<HTMLDialogElement>(null);
   const [msgsLoaded, setMsgsLoaded] = useState(false);
   const [pageReady, setPageReady] = useState(false);
   const [nonLusParMembre, setNonLusParMembre] = useState<any>({});
@@ -183,10 +183,7 @@ export default function Chat() {
                               aria-label="Agrandir la photo"
                               aria-haspopup="dialog"
                               className="cursor-zoom-in rounded-2xl"
-                              onClick={() => {
-                                setImageOuverte(msg.image_url);
-                                apercuRef.current?.showModal();
-                              }}
+                              onClick={() => setImageOuverte(msg.image_url)}
                             >
                               <img src={msg.image_url} alt="" className="max-w-[200px] max-h-64 object-cover md:max-w-xs rounded-2xl border border-gray-700" />
                             </button>
@@ -247,27 +244,7 @@ export default function Chat() {
           )}
         </div>
       </main>
-      <dialog
-        ref={apercuRef}
-        aria-label="Aperçu de la photo"
-        className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none items-center justify-center overflow-hidden overscroll-contain bg-black/90 px-4 py-16 open:flex backdrop:bg-transparent"
-        onClose={() => setImageOuverte("")}
-        onClick={e => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
-        }}
-      >
-        <button
-          type="button"
-          aria-label="Fermer"
-          className="absolute top-4 right-4 h-11 w-11 rounded-full bg-gray-800 text-xl text-white hover:bg-gray-700 cursor-pointer"
-          onClick={() => apercuRef.current?.close()}
-        >
-          ✕
-        </button>
-        {imageOuverte && (
-          <img src={imageOuverte} alt="Photo du chat privé" className="max-h-full max-w-full object-contain rounded-lg" />
-        )}
-      </dialog>
+      {imageOuverte && <VisionneusePhoto src={imageOuverte} onClose={() => setImageOuverte("")} />}
     </div>
   );
 }
