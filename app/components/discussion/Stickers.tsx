@@ -1,8 +1,8 @@
 import { useId } from "react";
 
-// Seuls ces six messages exacts deviennent des images. Le texte reste lisible
+// Seuls ces messages exacts deviennent des images. Le texte reste lisible
 // dans les anciens clients et aucun contenu fourni par le membre n'est exécuté.
-export const stickers = [
+const classiques = [
   { texte: "GG !", code: "[Nezro • GG ! 🏆]", couleur: "#3763ff", clair: "#61d9ff", angle: -7 },
   { texte: "ON FIRE", code: "[Nezro • On fire 🔥]", couleur: "#ef313f", clair: "#ffac32", angle: 6 },
   { texte: "MERCI", code: "[Nezro • Merci ❤️]", couleur: "#be329c", clair: "#ff9ccc", angle: -5 },
@@ -10,13 +10,22 @@ export const stickers = [
   { texte: "MDR", code: "[Nezro • MDR 😂]", couleur: "#f68324", clair: "#ffe978", angle: -10 },
   { texte: "WOW", code: "[Nezro • Wow 🚀]", couleur: "#6436dc", clair: "#c198ff", angle: 7 },
 ];
+const animaux = [
+  ["1f639","Chat mort de rire"], ["1f63b","Chat amoureux"], ["1f640","Chat choqué"],
+  ["1f63c","Chat malicieux"], ["1f63f","Chat triste"], ["1f63d","Bisou de chat"],
+  ["1f63e","Chat fâché"], ["1f638","Chat ravi"], ["1f63a","Chat souriant"],
+  ["1f431","Miaou"], ["1f648","Oups"], ["1f43c","Panda"],
+  ["1f438","Grenouille"], ["1f984","Licorne"], ["1f409","Dragon"]
+].map(([id,texte])=>({texte,code:"[Nezro • "+texte+"]",src:"/animaux/"+id+".webp"}));
+export const stickers = [...animaux, ...classiques];
 const etoile = "M0-12 3-4 12-4 5 2 7 11 0 6-7 11-5 2-12-4-3-4Z";
 const coeur = "M0 10C-22-3-9-17 0-7 9-17 22-3 0 10Z";
 const flamme = "M0 12Q-15 9-9-5L-5 0Q-6-10 2-16C0-5 18 2 6 11Z";
 
 export function Sticker({ item }: {item: typeof stickers[number]}) {
   const id = useId();
-  const i = stickers.indexOf(item);
+  if ("src" in item) return <img className="nz-art" src={item.src} width={160} height={160} alt={item.texte} loading="lazy" draggable={false}/>;
+  const i = classiques.indexOf(item);
   const encre = "#141d42";
   return (
     <svg role="img" aria-label={item.texte} width="144" height="136" viewBox="0 0 160 148" className="nz-art">

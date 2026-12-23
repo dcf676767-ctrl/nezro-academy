@@ -236,3 +236,13 @@
   .nz-chat .nz-participants { gap:3px; padding:4px 6px; }
   .nz-chat .nz-participants svg:last-child { display:none; }
 }
+
+.nz-video { display:block; width:min(100%,420px); max-height: min(52dvh,460px); margin-top:6px; background:#050b19; border:1px solid var(--bord); border-radius:14px; object-fit:contain; }
+.nz-texte img.nz-art { width:128px; height:auto; }
+.nz-pack img { width:100%; height:auto; }
+.nz-pack button { min-width:0; }
+.nz-credit { display:block; color:#b5c7e5; text-align:center; font-size:11px; margin-top:10px; }
+.nz-credit a { text-decoration:underline; }
+@media (width < 48rem) {
+  .nz-chat { background-color:rgb(6 11 22 / .26); }
+}

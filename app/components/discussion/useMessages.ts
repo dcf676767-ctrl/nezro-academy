@@ -96,7 +96,14 @@ export function useMessages(moi: string, autre: string | undefined, signaler: (s
 
   async function envoyer(texte: string, fichier?: File) {
     let image_url: string | undefined;
-    if (fichier) {
+    let video_path: string | undefined;
+    if (fichier?.type.startsWith("video/")) {
+      const ext = new Map([["video/mp4","mp4"],["video/webm","webm"],["video/quicktime","mov"]]).get(fichier.type);
+      if (!ext || fichier.size > 25*1024*1024) throw Error("Vidéo incompatible");
+      video_path = [moi, autre || "community", crypto.randomUUID()+"."+ext].join("/");
+      const { error } = await supabase.storage.from("nezro-videos").upload(video_path, fichier, {contentType:fichier.type});
+      if (error) throw error;
+    } else if (fichier) {
       if (!fichier.type.startsWith("image/")) throw Error("Image requise");
       const stockage = supabase.storage.from("chat-images");
       const suffixe = fichier.name.split(".").pop()?.toLowerCase();
@@ -107,8 +114,11 @@ export function useMessages(moi: string, autre: string | undefined, signaler: (s
       image_url = stockage.getPublicUrl(chemin).data.publicUrl;
     }
     const acteurs = autre ? { sender_id:moi, receiver_id:autre } : { user_id:moi };
-    const { data, error } = await supabase.from(table).insert({ ...acteurs, content:texte, image_url }).select("*").single();
-    if (error || !data) throw error;
+    const { data, error } = await supabase.from(table).insert({ ...acteurs, content:texte, image_url, video_path }).select("*").single();
+    if (error || !data) {
+      if (error?.code && video_path) await supabase.storage.from("nezro-videos").remove([video_path]);
+      throw error;
+    }
     modifier(l => ajouter(l, data));
   }
 
@@ -118,6 +128,10 @@ export function useMessages(moi: string, autre: string | undefined, signaler: (s
     const { data, error } = await supabase.from(table).delete().eq("id",id).select("id");
     if (error || !data?.length) { signaler("Ce message n’a pas pu être supprimé."); return; }
     modifier(l => l.filter(m => m.id !== id));
+    if (cible.video_path) {
+      const res = await supabase.storage.from("nezro-videos").remove([cible.video_path]);
+      if (res.error || !res.data?.length) signaler("Message retiré. Suppression du fichier à vérifier.");
+    }
   }
 
   return { messages, profils, pret, anciens, attente, precedent, envoyer, retirer, recharger: () => reessayer(x=>x+1) };

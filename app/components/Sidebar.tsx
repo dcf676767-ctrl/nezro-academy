@@ -274,7 +274,7 @@ export default function Sidebar() {
       <button onClick={() => setSidebarOpen(!sidebarOpen)} className="md:hidden fixed top-4 right-4 z-[1002] bg-gray-900 border border-gray-700 rounded-xl p-2 text-white text-xl">
         {sidebarOpen ? "✕" : "☰"}
       </button>
-      {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="md:hidden fixed inset-0 bg-black/50 z-[1000] touch-none" />}
+      {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="md:hidden fixed inset-0 bg-black/30 z-[1000] touch-none" />}
       <aside className={`yma-menu-mobile w-64 bg-gray-900 border-r border-gray-800 flex flex-col fixed top-0 bottom-0 left-0 z-[1001] overscroll-contain transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}>
       <div className="relative m-3 mb-2 rounded-2xl p-[2px] overflow-hidden">
         <div className="absolute inset-0 animate-shine-x bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>

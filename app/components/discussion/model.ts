@@ -6,6 +6,7 @@ export type Message = {
   created_at: string;
   content: string | null;
   image_url?: string | null;
+  video_path?: string | null;
   sender_id?: string;
   receiver_id?: string;
   user_id?: string;

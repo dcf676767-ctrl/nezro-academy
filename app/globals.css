@@ -1200,3 +1200,19 @@ body::before {
 @media (min-width: 768px) {
   [data-yma="yma-mini-test"] .yma-mini-img[src$="module-15.png"] { translate: 16px 0 !important; }
 }
+
+@media (width < 48rem) {
+  body::before {
+    background:
+      radial-gradient(105% 62% at 0% 0%, #397ffa94, transparent 75%),
+      radial-gradient(92% 61% at 105% 35%, #2058d678, transparent 80%),
+      radial-gradient(95% 58% at 100% 105%, #1685ba70, transparent 79%),
+      radial-gradient(95% 45% at 10% 110%, #205aff66, transparent 80%);
+  }
+  aside.yma-menu-mobile {
+    background:
+      radial-gradient(130% 50% at 0 0, #2052a6a6, transparent 90%),
+      radial-gradient(90% 48% at 100% 98%, #0c427a75, transparent 95%),
+      #0a1124;
+  }
+}

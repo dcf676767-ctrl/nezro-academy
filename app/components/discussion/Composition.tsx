@@ -33,6 +33,10 @@ export function Composition({prive, envoyer, signaler}: {
   }
 
   async function poster(sticker?: string, fichier?: File) {
+    if (fichier?.type.startsWith("video/")) {
+      if (fichier.size > 25*1024*1024) return signaler("Vidéo trop lourde. Maximum 25 Mo.");
+      if (!["video/mp4","video/quicktime","video/webm"].includes(fichier.type)) return signaler("Choisis un MP4, MOV ou WebM.");
+    }
     const contenu = fichier ? "" : sticker || texte.trim();
     if ((!contenu && !fichier) || verrou.current) return;
     verrou.current = true;
@@ -42,18 +46,18 @@ export function Composition({prive, envoyer, signaler}: {
       await envoyer(contenu, fichier);
       if (!sticker && !fichier) ecrire(t => t === texte ? "" : t);
     } catch {
-      signaler(fichier ? "Photo non envoyée. Vérifie le fichier et réessaie." : "Envoi impossible. Réessaie.");
+      signaler(fichier ? "Fichier non envoyé. Vérifie le fichier et réessaie." : "Envoi impossible. Réessaie.");
     } finally { patienter(false); verrou.current = false; }
   }
 
   return <div className="nz-compose">
     <div className="nz-champ">
-      <input ref={photo} type="file" accept="image/*" hidden onChange={e=>{
+      <input ref={photo} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onChange={e=>{
         const fichier = e.currentTarget.files?.[0];
         e.currentTarget.value = "";
         if (fichier) void poster(undefined, fichier);
       }}/>
-      <button type="button" className="nz-outil" aria-label="Joindre une photo" title="Joindre une photo"
+      <button type="button" className="nz-outil" aria-label="Joindre une photo ou une vidéo" title="Joindre une photo ou une vidéo"
         disabled={enCours} onClick={()=>photo.current?.click()}><Icone type="joint" taille={22}/></button>
       <textarea rows={1} aria-label="Écris un message" ref={zone} value={texte} onChange={e=>ecrire(e.target.value)}
         placeholder={enCours ? "Envoi…" : prive ? "Message privé…" : "Écris un message…"}
@@ -78,10 +82,10 @@ export function Composition({prive, envoyer, signaler}: {
       <div className="nz-onglets">{(["Stickers","Émojis"] as const).map(mode =>
         <button type="button" key={mode} aria-pressed={menu.mode===mode} onClick={()=>ouvrir({...menu, mode})}>{mode}</button>
       )}</div>
-      {menu.mode === "Stickers" ? <div className="nz-pack">
+      {menu.mode === "Stickers" ? <><div className="nz-pack">
         {stickers.map(item=><button type="button" key={item.code} aria-label={"Envoyer le sticker " + item.texte}
           disabled={enCours} onClick={()=>void poster(item.code)}><Sticker item={item}/></button>)}
-      </div> : <div className="nz-emojis">
+      </div><small className="nz-credit"><a href="/animaux/credits.txt" target="_blank" rel="noopener">Animaux · Google Noto Emoji · CC BY 4.0</a></small></> : <div className="nz-emojis">
         {emojis.map(e=><button type="button" key={e} onClick={()=>inserer(e)} aria-label={"Insérer " + e}>{e}</button>)}
       </div>}
     </Panneau>}

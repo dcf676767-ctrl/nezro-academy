@@ -1,3 +1,4 @@
+import { Video } from "./Video";
 import Entete from "../Entete";
 import { useEffect, useLayoutEffect, useRef, useState, Fragment, type PointerEvent } from "react";
 import VisionneusePhoto from "../VisionneusePhoto";
@@ -69,7 +70,7 @@ export default function Discussion({moi, autre, retour}: Props) {
   function maintenir(e: PointerEvent<HTMLElement>, id: Id) {
     annuler();
     ignoreClic.current = false;
-    if (e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest("button:not(.nz-photo)")) return;
+    if (e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest("video,button:not(.nz-photo)")) return;
     const cible = e.currentTarget.getBoundingClientRect();
     appui.current = { x:e.clientX, y:e.clientY, timer:window.setTimeout(()=>{
       ignoreClic.current = true;
@@ -146,6 +147,7 @@ export default function Discussion({moi, autre, retour}: Props) {
                     {id === ADMIN_ID && <span>Admin</span>}
                     <time dateTime={m.created_at}>{heure(m.created_at)}</time>
                   </div>}
+                  {m.video_path && <Video chemin={m.video_path}/>}
                   {m.image_url && <button className="nz-photo" aria-haspopup="dialog" aria-label="Agrandir la photo" onClick={()=>agrandir(m.image_url!)}>
                     <img alt="" src={m.image_url} draggable={false}/>
                   </button>}
