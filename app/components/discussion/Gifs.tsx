@@ -16,6 +16,14 @@ type Files = Record<string,{url:string}>;
 type Gif = {slug:string; title:string; file:Record<string, Files>; username?:string; source?:string};
 const slugOK = /^[a-zA-Z0-9_-]{1,200}$/;
 export function lireGif(texte:string|null) {
+  if(texte?.startsWith("[KLIPY2:") && texte.endsWith("]") && texte.length<8192) {
+    try {
+      const g = JSON.parse(texte.slice(8,-1));
+      if(typeof g.slug==="string" && slugOK.test(g.slug) && typeof g.url==="string" &&
+         /^https:\/\/([a-z0-9-]+\.)*klipy\.com\//i.test(g.url) && typeof g.title==="string")
+        return texte;
+    } catch { return; }
+  }
   const match = texte?.match(/^\[KLIPY:([a-zA-Z0-9_-]{1,200})\]$/);
   return match?.[1];
 }
@@ -37,6 +45,7 @@ async function charger(type:string, params:Record<string,string>, signal:AbortSi
   const r = await fetch(api + type + "?" + new URLSearchParams(params),{signal,cache:"no-store",referrerPolicy:"no-referrer"});
   if(!r.ok) throw Error();
   const result = await r.json();
+  if(type==="items" && Array.isArray(result?.data)) return {data:result.data as Gif[],has_next:false};
   if(!Array.isArray(result?.data?.data)) throw Error();
   return result.data as {data:Gif[];has_next:boolean};
 }
@@ -62,7 +71,10 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
   },[q,page,essai]);
   async function envoyer(g:Gif) {
     if(!slugOK.test(g.slug)) return;
-    if(await choisir("[KLIPY:"+g.slug+"]")) {
+    const url=media(g);
+    if(!url) return;
+    const code="[KLIPY2:"+JSON.stringify({slug:g.slug,url,title:g.title||"GIF",username:g.username,source:g.source})+"]";
+    if(await choisir(code.length<8192 ? code : "[KLIPY:"+g.slug+"]")) {
       void fetch(api+"share/"+g.slug,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({customer_id:identifiant(),q}),referrerPolicy:"no-referrer"}).catch(()=>{});
     }
@@ -89,22 +101,34 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
   </Panneau>;
 }
 
-export function GifMessage({slug,agrandir}:{slug:string;agrandir:(url:string)=>void}) {
-  const [gif,definir]=useState<Gif|null>();
+export function GifMessage({slug:code,agrandir}:{slug:string;agrandir:(url:string)=>void}) {
+  const direct=code.startsWith("[KLIPY2:") ? JSON.parse(code.slice(8,-1)) : null;
+  const slug:string=direct?.slug || code;
+  const [gif,definir]=useState<Gif|null|undefined>(()=>direct ? {...direct,file:{md:{webp:{url:direct.url}}}} : undefined);
   const [essai,retenter]=useState(0);
   useEffect(()=>{
-    if(!actif || !slugOK.test(slug)) return;
+    if(!actif || !slugOK.test(slug) || (code!==slug && !essai)) return;
+    definir(undefined);
     const abort=new AbortController();
-    charger("items",{slugs:slug},abort.signal).then(res=>{
-      if(!abort.signal.aborted) definir(res.data.find(g=>g.slug===slug) || null);
-    }).catch(()=>{if(!abort.signal.aborted) definir(null);});
+    async function retrouver() {
+      const trouver=(liste:Gif[])=>liste.find(g=>g.slug===slug && media(g));
+      const items=await charger("items",{slugs:slug},abort.signal).catch(()=>null);
+      if(abort.signal.aborted) return;
+      let choix=trouver(items?.data || []);
+      if(!choix) {
+        const res=await charger("search",{q:slug.replace(/[-_]/g," "),locale:"fr",customer_id:identifiant(),per_page:"24",page:"1",content_filter:"high"},abort.signal);
+        choix=trouver(res.data);
+      }
+      if(!abort.signal.aborted) definir(choix || null);
+    }
+    void retrouver().catch(()=>{if(!abort.signal.aborted) definir(null);});
     return ()=>abort.abort();
-  },[slug,essai]);
+  },[code,slug,essai]);
   if(!actif) return <small>GIF KLIPY</small>;
   if(gif===undefined) return <small>Chargement du GIF…</small>;
   const src=gif && media(gif);
   if(!gif || !src) return <button onClick={()=>retenter(v=>v+1)}>GIF indisponible · Réessayer</button>;
   return <><button className="nz-photo" aria-label="Agrandir le GIF" onClick={()=>agrandir(src)}>
-    <img alt={gif.title} src={src} referrerPolicy="no-referrer" loading="lazy"/>
+    <img onError={()=>essai===0 ? retenter(1) : definir(null)} alt={gif.title} src={src} referrerPolicy="no-referrer" loading="lazy"/>
   </button><small className="nz-info">KLIPY · </small><Credit g={gif}/></>;
 }

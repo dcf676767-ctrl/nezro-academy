@@ -67,8 +67,8 @@
 .nz-petite-heure { text-align:center; line-height:24px; }
 .nz-texte { min-width:0; --media: min(100%, 480px); }
 .nz-texte p { white-space:pre-wrap; max-width:85ch; line-height:1.55; color:#e1e7f3; }
-.nz-chat .nz-photo { display:block; cursor:zoom-in; border-radius:14px; width:var(--media); margin-top:6px; overflow:hidden; border:1px solid var(--bord); }
-.nz-photo img { display:block; width:100%; height:auto; max-height:min(65dvh,540px); object-fit:contain; }
+.nz-chat .nz-photo { display:block; cursor:zoom-in; border-radius:14px; width:var(--media); margin-top:6px; overflow:visible; border:0; background:transparent; padding:0; }
+.nz-photo img { display:block; width:100%; height:auto; border-radius:14px; }
 .nz-texte .nz-art { max-width:100%; margin:5px 0; filter:drop-shadow(0 5px 5px #0003); }
 .nz-chat .nz-reagir { width:36px; height:36px; align-self:start; justify-self:end; }
 .nz-suite .nz-reagir { margin-block:-5px; }
