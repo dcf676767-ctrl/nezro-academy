@@ -127,7 +127,7 @@ export default function Discussion({moi, autre, retour}: Props) {
             const precedent = messages[i-1];
             const date = jour(m.created_at);
             const nouveauJour = !precedent || jour(precedent.created_at) !== date;
-            const suite = !nouveauJour && auteur(precedent) === id && Date.parse(m.created_at)-Date.parse(precedent.created_at)<180000;
+            const suite = !m.image_url && !m.video_path && !nouveauJour && auteur(precedent) === id && Date.parse(m.created_at)-Date.parse(precedent.created_at)<180000;
             const sticker = stickers.find(s=>s.code === m.content);
             const groupe = groupes.get(m.id);
             return <Fragment key={m.id}>

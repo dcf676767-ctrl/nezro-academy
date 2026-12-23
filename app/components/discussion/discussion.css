@@ -65,10 +65,10 @@
 .nz-auteur span { background:#2c68dc42; color:#a5caff; font-size:10px; font-weight:650; border-radius:5px; padding:1px 5px; }
 .nz-message time { font-size:11px; color:#9caac0; flex:none; font-variant-numeric:tabular-nums; }
 .nz-petite-heure { text-align:center; line-height:24px; }
-.nz-texte { min-width:0; }
+.nz-texte { min-width:0; --media: min(100%, 460px); }
 .nz-texte p { white-space:pre-wrap; max-width:85ch; line-height:1.55; color:#e1e7f3; }
-.nz-chat .nz-photo { display:block; cursor:zoom-in; border-radius:14px; max-width:100%; margin-top:6px; overflow:hidden; border:1px solid var(--bord); }
-.nz-photo img { display:block; width:auto; height:auto; max-width:min(100%,380px); max-height:420px; object-fit:contain; }
+.nz-chat .nz-photo { display:block; cursor:zoom-in; border-radius:14px; width:var(--media); margin-top:6px; overflow:hidden; border:1px solid var(--bord); }
+.nz-photo img { display:block; width:100%; height:auto; max-height:min(65dvh,540px); object-fit:contain; }
 .nz-texte .nz-art { max-width:100%; margin:5px 0; filter:drop-shadow(0 5px 5px #0003); }
 .nz-chat .nz-reagir { width:36px; height:36px; align-self:start; justify-self:end; }
 .nz-suite .nz-reagir { margin-block:-5px; }
@@ -237,7 +237,7 @@
   .nz-chat .nz-participants svg:last-child { display:none; }
 }
 
-.nz-video { display:block; width:min(100%,420px); max-height: min(52dvh,460px); margin-top:6px; background:#050b19; border:1px solid var(--bord); border-radius:14px; object-fit:contain; }
+.nz-video { display:block; width:100%; max-height:min(65dvh,540px); margin-top:6px; background:#050b19; border:1px solid var(--bord); border-radius:14px; object-fit:contain; }
 .nz-texte img.nz-art { width:128px; height:auto; }
 .nz-pack img { width:100%; height:auto; }
 .nz-pack button { min-width:0; }
@@ -257,7 +257,7 @@
   .nz-chat .nz-actions .nz-supprimer:hover, .nz-chat .nz-supprimer:focus-visible { background:#522638; color:#ff9daa; }
 }
 
-.nz-clip { position:relative; width:min(100%,420px); margin-top:6px; }
+.nz-clip { position:relative; width:var(--media); margin-top:6px; }
 .nz-clip .nz-video { display:block; width:100%; margin:0; pointer-events:none; }
 .nz-clip .nz-video::-webkit-media-controls { display:none !important; }
 .nz-clip .nz-ouvrir-clip { position:absolute; inset:0; z-index:1; border-radius:14px; cursor:zoom-in; }
@@ -273,4 +273,10 @@
 .nz-ecran .nz-fermer-clip {
   position:absolute; top:max(12px,env(safe-area-inset-top)); right:14px;
   width:44px; height:44px; border-radius:50%; color:white; background:#101a2bce;
+}
+
+@media (width < 48rem) {
+  /* Utiliser une partie de la colonne des réactions sous la ligne du nom. */
+  .nz-message .nz-texte { --media:min(calc(100% + 30px), 460px); }
+  .nz-texte:has(> .nz-photo, > .nz-clip) .nz-auteur { min-height:32px; }
 }
