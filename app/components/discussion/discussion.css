@@ -49,16 +49,17 @@
 .nz-scroll { overflow-y:auto; overflow-x:hidden; scrollbar-color:#7992be55 transparent; scrollbar-width:thin; overscroll-behavior:contain; height:100%; }
 .nz-liste { padding:8px 0 16px; }
 .nz-date, .nz-avant, .nz-info { color:var(--gris); font-size:12px; }
-.nz-date { display:flex; align-items:center; margin:17px var(--gouttiere); gap:14px; font-weight:550; }
+.nz-date { display:flex; align-items:center; margin:10px var(--gouttiere); gap:14px; font-weight:550; }
 .nz-date::before, .nz-date::after { content:""; height:1px; background:var(--bord); flex:1; }
 .nz-chat .nz-avant { display:block; margin:8px auto; padding:9px 16px; background:#263c6059; color:var(--bleu); border-radius:20px; }
 .nz-message {
   position:relative; display:grid; grid-template-columns:40px minmax(0,1fr) 36px;
-  align-items:start; gap:13px; padding:9px var(--gouttiere) 8px;
+  align-items:start; gap:13px; padding:7.5px var(--gouttiere) 7px;
   overflow-wrap:anywhere; -webkit-touch-callout:none;
 }
 .nz-message:hover, .nz-message:focus-within { background:rgb(133 164 230 / .056); }
-.nz-message.nz-suite { padding-top:0; padding-bottom:4px; }
+.nz-message:has(+ .nz-suite) { padding-bottom:5.6px; }
+.nz-message.nz-suite { padding-top:0; padding-bottom:2.8px; }
 .nz-auteur { display:flex; gap:8px; align-items:center; margin-bottom:2px; }
 .nz-auteur strong { font-size:14px; font-weight:660; }
 .nz-auteur .nz-moi { color:var(--bleu); }
