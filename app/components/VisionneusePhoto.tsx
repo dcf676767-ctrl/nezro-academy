@@ -70,6 +70,21 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
   const [color, setColor] = useState(COLORS[0][1]);
   const [lines, setLines] = useState<Stroke[]>([]);
 
+  const dessin = useRef<Stroke | null>(null);
+  const [apercu, montrer] = useState<Stroke | null>(null);
+  function tracer(trait: Stroke | null) {
+    dessin.current = trait;
+    montrer(trait);
+  }
+  function terminer(garderPoint: boolean) {
+    const trait = dessin.current;
+    if (!trait) return;
+    if (garderPoint || trait.points.split(" ").length > 2) {
+      setLines(old => [...old, trait]);
+    }
+    tracer(null);
+  }
+
   const fit = size ? Math.min(area.width / size.width, area.height / size.height, 1) : 0;
   const width = (size?.width ?? 0) * fit;
   const height = (size?.height ?? 0) * fit;
@@ -122,11 +137,12 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
     const active = touches.current;
     if (!ready || e.button !== 0 || active.size >= 2) return;
     const point = relativePoint(e.currentTarget, e.nativeEvent);
+    if (pen) e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     active.set(e.pointerId, point);
     if (active.size === 2) {
       // A pinch can start while the pencil is selected. Discard its first dot.
-      if (gesture.current === "draw") undo();
+      if (gesture.current === "draw") terminer(false);
       gesture.current = "move";
       return;
     }
@@ -137,7 +153,7 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
     } else if (pen) {
       gesture.current = "draw";
       const p = x.toFixed(2) + "," + y.toFixed(2);
-      setLines(old => [...old, { color, points: p + " " + p }]);
+      tracer({ color, points: p + " " + p });
     } else {
       gesture.current = "photo";
     }
@@ -156,10 +172,8 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
     } else if (gesture.current === "draw") {
       const { x, y } = onPhoto(next);
       const suffix = " " + x.toFixed(2) + "," + y.toFixed(2);
-      setLines(old => {
-        const last = old[old.length - 1];
-        return last ? [...old.slice(0, -1), { ...last, points: last.points + suffix }] : old;
-      });
+      const trait = dessin.current;
+      if (trait && distance(previous, next) > 0) tracer({...trait, points: trait.points + suffix});
     } else if (gesture.current === "move" || distance(next, start.current) > 5) {
       const from = gesture.current === "move" ? previous : start.current;
       gesture.current = "move";
@@ -175,7 +189,8 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
         if (view.zoom > 1) setView(RESET);
         else change(2, start.current);
       }
-    } else if (gesture.current === "draw") undo();
+    }
+    if (gesture.current === "draw") terminer(e.type === "pointerup");
     gesture.current = "move";
   }
 
@@ -218,7 +233,7 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
         className="relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden"
         onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd}
         onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
-        onContextMenu={e => e.preventDefault()}
+        onDragStart={e => e.preventDefault()} onContextMenu={e => e.preventDefault()}
         style={{ cursor: pen ? "crosshair" : view.zoom > 1 ? "grab" : "zoom-in" }}
       >
         {!ready && <p role="status" className="absolute text-sm text-slate-300">{failed ? "Photo indisponible" : "Chargement…"}</p>}
@@ -227,10 +242,10 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
           <img src={src} alt="Photo de la conversation" draggable={false} className="block h-full w-full"
             onLoad={e => setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
             onError={() => setFailed(true)} />
-          {size && lines.length > 0 && (
+          {size && (lines.length > 0 || apercu !== null) && (
             <svg aria-hidden="true" className="absolute inset-0 h-full w-full"
               viewBox={`0 0 ${size.width} ${size.height}`} fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-              {lines.map((line, i) => <polyline key={i} points={line.points} stroke={line.color} vectorEffect="non-scaling-stroke" />)}
+              {(apercu ? [...lines, apercu] : lines).map((line, i) => <polyline key={i} points={line.points} stroke={line.color} vectorEffect="non-scaling-stroke" />)}
             </svg>
           )}
         </div>
@@ -255,7 +270,7 @@ export default function VisionneusePhoto({ src, onClose }: { src: string; onClos
           <button type="button" className={BUTTON} title="Annuler le dernier trait" aria-label="Annuler le dernier trait"
             disabled={!lines.length} onClick={undo}><Icon name="undo" /></button>
           <button type="button" className={BUTTON} title="Effacer tous les traits" aria-label="Effacer tous les traits"
-            disabled={!lines.length} onClick={() => setLines([])}><Icon name="trash" /></button>
+            disabled={!lines.length} onClick={() => { tracer(null); setLines([]); }}><Icon name="trash" /></button>
         </div>
       </div>
     </dialog>
