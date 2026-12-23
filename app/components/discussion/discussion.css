@@ -300,3 +300,8 @@
   .nz-chat .nz-photo.nz-gif-message { width:min(100%, 180px); }
   .nz-chat .nz-gif-message img { max-height:180px; }
 }
+
+.nz-pop:has(.nz-gif-search) { height:min(510px, 100dvh - 24px); }
+.nz-gif-grid img { display:block; }
+.nz-gif-grid img:not([src]) { visibility:hidden; }
+.nz-gif-grid button { content-visibility:auto; contain-intrinsic-size:auto 108px; }

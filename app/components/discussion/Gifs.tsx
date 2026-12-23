@@ -43,7 +43,7 @@ function identifiant() {
 }
 async function charger(type:string, params:Record<string,string>, signal:AbortSignal) {
   const r = await fetch(api + type + "?" + new URLSearchParams(params),{signal,cache:"no-store",referrerPolicy:"no-referrer"});
-  if(!r.ok) throw Error();
+  if(!r.ok) throw Error(String(r.status));
   const result = await r.json();
   if(type==="items" && Array.isArray(result?.data)) return {data:result.data as Gif[],has_next:false};
   if(!Array.isArray(result?.data?.data)) throw Error();
@@ -57,17 +57,44 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
   const [q,rechercher]=useState(categories[0][1]);
   const [page,paginer]=useState(1);
   const [lot,afficher]=useState<{data:Gif[];has_next:boolean} | null>(null);
-  const [erreur,signaler]=useState(false);
+  const [erreur,signaler]=useState("");
+  const grille=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const el=grille.current;
+    if(!el) return;
+    const vue=new IntersectionObserver(entries=>{
+      for(const entree of entries){
+        const img=entree.target as HTMLImageElement;
+        const url=img.dataset.apercu;
+        if(!url) continue;
+        if(entree.isIntersecting){
+          if(!img.hasAttribute("src")) img.src=url;
+        } else {
+          img.removeAttribute("src");
+        }
+      }
+    },{root:el.parentElement,rootMargin:"140px 0px"});
+    el.querySelectorAll("img[data-apercu]").forEach(img=>vue.observe(img));
+    return ()=>vue.disconnect();
+  },[lot]);
   const [essai,retenter]=useState(0);
   const fin=useRef<HTMLDivElement>(null);
   const [chargement,attendre]=useState(true);
   function aller(mot:string) {
+    if(mot===q && !erreur) {
+      grille.current?.parentElement?.scrollTo(0,0);
+      return;
+    }
     attendre(true);
-    afficher(null); signaler(false); rechercher(mot); paginer(1); retenter(v=>v+1);
+    afficher(null); signaler(""); rechercher(mot); paginer(1); retenter(v=>v+1);
   }
   useEffect(()=>{
     const abort = new AbortController();
-    charger("search",{q,locale:"fr",customer_id:identifiant(),per_page:"24",page:String(page),content_filter:"high"},abort.signal)
+    const delai=setTimeout(()=>{
+      abort.abort();
+      signaler("KLIPY met trop de temps à répondre");
+    },10000);
+    charger("search",{q,format_filter:"webp,gif",locale:"fr",customer_id:identifiant(),per_page:"24",page:String(page),content_filter:"high"},abort.signal)
       .then(data=>{ if(!abort.signal.aborted) {
         afficher(prev=>({
           data:page===1 ? data.data : [...(prev?.data || []),...data.data],
@@ -75,8 +102,9 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
         }));
         attendre(false);
       } })
-      .catch(()=>{if(!abort.signal.aborted) signaler(true);});
-    return ()=>abort.abort();
+      .catch(e=>{if(!abort.signal.aborted) signaler(e.message==="429" ? "Limite KLIPY atteinte, réessaie plus tard" : "GIFs indisponibles");})
+      .finally(()=>clearTimeout(delai));
+    return ()=>{clearTimeout(delai);abort.abort();};
   },[q,page,essai]);
   useEffect(()=>{
     if(chargement || erreur || !lot?.has_next || !fin.current) return;
@@ -87,7 +115,7 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
       vue.disconnect();
       attendre(true);
       paginer(n=>n+1);
-    },{root:fin.current.parentElement,rootMargin:"0px 0px 180px"});
+    },{root:fin.current.parentElement,rootMargin:"0px 0px 320px"});
     vue.observe(fin.current);
     return ()=>{actif=false;vue.disconnect();};
   },[lot,chargement,erreur]);
@@ -110,12 +138,17 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
       <button key={mot} aria-pressed={mot===q} onClick={()=>{ecrire("");aller(mot);}}>{label}</button>)}</div>
     {lot && <>
         {!lot.data.length && <p>Aucun résultat. Essaie un autre mot.</p>}
-        <div className="nz-gif-grid">{lot.data.map((g,i)=>
+        <div ref={grille} className="nz-gif-grid">{lot.data.map((g,i)=>
           <button key={g.slug+i} disabled={!media(g,true)||!slugOK.test(g.slug)} aria-label={"Envoyer "+g.title} onClick={()=>void envoyer(g)}>
-            <img src={media(g,true)} alt={g.title} loading="lazy" referrerPolicy="no-referrer"/><Credit g={g}/>
+            <img data-apercu={media(g,true)} alt={g.title} decoding="async" onError={e=>{
+              const img=e.currentTarget;
+              if(!img.hasAttribute("src")) return;
+              const repli=media(g);
+              if(repli && img.getAttribute("src")!==repli) img.src=repli;
+            }} referrerPolicy="no-referrer"/><Credit g={g}/>
           </button>)}</div>
       </>}
-    {erreur ? <button className="nz-avant" onClick={()=>{signaler(false);retenter(v=>v+1);}}>GIFs indisponibles · Réessayer</button> :
+    {erreur ? <button className="nz-avant" onClick={()=>{signaler("");retenter(v=>v+1);}}>{erreur} · Réessayer</button> :
       chargement ? <p role="status">Chargement…</p> :
       lot?.has_next && <div ref={fin} aria-hidden="true" style={{height:2}}/>}
   </Panneau>;
