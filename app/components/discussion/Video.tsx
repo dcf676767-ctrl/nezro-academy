@@ -3,18 +3,28 @@ import { supabase } from "../../lib/supabase";
 
 export function Video({ chemin }: { chemin:string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const fenetre = useRef<HTMLDialogElement>(null);
+  const cadre = useRef<HTMLDivElement>(null);
+
+  function agrandir() {
+    const dlg = fenetre.current!;
+    const v = ref.current!;
+    if (dlg.open) return;
+    cadre.current!.style.height = cadre.current!.getBoundingClientRect().height + "px";
+    dlg.showModal();
+    if (v.paused && v.src) void v.play().catch(()=>{});
+  }
+
   const [erreur, signaler] = useState(false);
   const [essai, relancer] = useState(0);
   useEffect(()=>{
     const v = ref.current!;
-    let visible=false, fini=false, signe=false, manuel=false, pauseAuto=false, expiration=0;
+    let visible=false, fini=false, signe=false, expiration=0;
     let refresh: ReturnType<typeof setTimeout>;
-    const pause = () => { if (!pauseAuto && visible && !document.hidden) manuel=true; };
-    const lecture = () => { manuel=false; pauseAuto=false; };
     async function synchroniser() {
       if (fini) return;
-      if (!visible || document.hidden) {
-        if (!v.paused) { pauseAuto=true; v.pause(); }
+      if ((!visible && !fenetre.current?.open) || document.hidden) {
+        v.pause();
         v.muted=true;
         return;
       }
@@ -29,18 +39,16 @@ export function Video({ chemin }: { chemin:string }) {
         refresh=setTimeout(synchroniser,3300100);
         v.src=data.signedUrl;
       }
-      if (visible && !document.hidden && !manuel && v.paused) {
+      if ((visible || fenetre.current?.open) && !document.hidden && v.paused) {
         v.muted=true;
-        try { await v.play(); } catch { /* Les commandes natives restent accessibles. */ }
+        try { await v.play(); } catch { /* Nouvel essai au toucher. */ }
       }
     }
     const observer = new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting && entry.intersectionRatio>=0.25;
+      visible=entry.isIntersecting;
       void synchroniser();
-    },{threshold:[0,0.25]});
+    },{threshold:[0]});
     v.muted=true;
-    v.addEventListener("pause",pause);
-    v.addEventListener("play",lecture);
     observer.observe(v);
     document.addEventListener("visibilitychange",synchroniser);
     return ()=>{
@@ -48,16 +56,23 @@ export function Video({ chemin }: { chemin:string }) {
       observer.disconnect();
       clearTimeout(refresh);
       document.removeEventListener("visibilitychange",synchroniser);
-      v.removeEventListener("pause",pause);
-      v.removeEventListener("play",lecture);
       v.pause();
       v.removeAttribute("src");
       v.load();
     };
   },[chemin,essai]);
   return <>
-    <video ref={ref} className="nz-video" aria-label="Vidéo du message" controls loop playsInline muted
-      preload="metadata" onError={()=>signaler(true)}/>
+    <div className="nz-clip" ref={cadre}>
+      <button type="button" className="nz-ouvrir-clip" aria-label="Agrandir la vidéo"
+        aria-haspopup="dialog" onClick={agrandir}/>
+      <dialog ref={fenetre} className="nz-ecran" aria-label="Vidéo agrandie"
+        onClose={()=>{ if (cadre.current) cadre.current.style.height = ""; }}
+        onClick={()=>fenetre.current?.close()}>
+        <video ref={ref} className="nz-video" autoPlay loop playsInline muted disablePictureInPicture
+          preload="metadata" onError={()=>signaler(true)}/>
+        <button type="button" className="nz-fermer-clip" aria-label="Fermer la vidéo">✕</button>
+      </dialog>
+    </div>
     {erreur && <button className="nz-avant" onClick={()=>{signaler(false);relancer(n=>n+1);}}>Vidéo indisponible ou format incompatible · Réessayer</button>}
   </>;
 }

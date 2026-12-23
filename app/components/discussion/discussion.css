@@ -256,3 +256,21 @@
   .nz-message:not(:hover,:focus-within) .nz-actions { opacity:0; }
   .nz-chat .nz-actions .nz-supprimer:hover, .nz-chat .nz-supprimer:focus-visible { background:#522638; color:#ff9daa; }
 }
+
+.nz-clip { position:relative; width:min(100%,420px); margin-top:6px; }
+.nz-clip .nz-video { display:block; width:100%; margin:0; pointer-events:none; }
+.nz-clip .nz-video::-webkit-media-controls { display:none !important; }
+.nz-clip .nz-ouvrir-clip { position:absolute; inset:0; z-index:1; border-radius:14px; cursor:zoom-in; }
+.nz-ecran { background:transparent; padding:0; border:0; margin:0; }
+.nz-ecran:not([open]) { display:block; position:static; width:100%; max-width:none; }
+.nz-ecran:not([open]) .nz-fermer-clip { display:none; }
+.nz-ecran[open] {
+  position:fixed; inset:0; display:grid; place-items:center; width:100vw; height:100dvh;
+  max-width:none; max-height:none; cursor:zoom-out; overscroll-behavior:none;
+}
+.nz-ecran::backdrop { background:rgb(2 5 12 / .94); }
+.nz-ecran[open] .nz-video { width:96vw; height:94dvh; max-height:none; object-fit:contain; border:0; background:transparent; }
+.nz-ecran .nz-fermer-clip {
+  position:absolute; top:max(12px,env(safe-area-inset-top)); right:14px;
+  width:44px; height:44px; border-radius:50%; color:white; background:#101a2bce;
+}
