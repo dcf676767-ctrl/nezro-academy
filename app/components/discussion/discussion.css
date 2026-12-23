@@ -65,7 +65,7 @@
 .nz-auteur span { background:#2c68dc42; color:#a5caff; font-size:10px; font-weight:650; border-radius:5px; padding:1px 5px; }
 .nz-message time { font-size:11px; color:#9caac0; flex:none; font-variant-numeric:tabular-nums; }
 .nz-petite-heure { text-align:center; line-height:24px; }
-.nz-texte { min-width:0; --media: min(100%, 460px); }
+.nz-texte { min-width:0; --media: min(100%, 480px); }
 .nz-texte p { white-space:pre-wrap; max-width:85ch; line-height:1.55; color:#e1e7f3; }
 .nz-chat .nz-photo { display:block; cursor:zoom-in; border-radius:14px; width:var(--media); margin-top:6px; overflow:hidden; border:1px solid var(--bord); }
 .nz-photo img { display:block; width:100%; height:auto; max-height:min(65dvh,540px); object-fit:contain; }
@@ -277,6 +277,6 @@
 
 @media (width < 48rem) {
   /* Utiliser une partie de la colonne des réactions sous la ligne du nom. */
-  .nz-message .nz-texte { --media:min(calc(100% + 30px), 460px); }
+  .nz-message .nz-texte { --media:min(calc(100% + 40px), 480px); }
   .nz-texte:has(> .nz-photo, > .nz-clip) .nz-auteur { min-height:32px; }
 }
