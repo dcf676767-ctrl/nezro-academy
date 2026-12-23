@@ -266,6 +266,7 @@ export default function Sidebar() {
     r.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;background:rgba(99,179,255,0.3);left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;transform:scale(0);animation:ripple 0.6s ease-out forwards;pointer-events:none;z-index:99;`;
     btn.appendChild(r); setTimeout(() => r.remove(), 600);
     if (typeof window !== "undefined") sessionStorage.setItem("sidebar_prev_href", active);
+    if (active === href && ["/chat","/communaute","/assistant"].includes(href)) window.dispatchEvent(new Event("nezro:derniers"));
     router.push(href); setSidebarOpen(false);
   };
 

@@ -67,6 +67,7 @@ export default function Chat() {
       </label>
       <div className="yma-fil-mobile nz-scroll">
         {visibles.map(m=><button type="button" key={m.id} aria-current={autre?.id===m.id} onClick={()=>{
+          if (autre?.id===m.id) window.dispatchEvent(new Event("nezro:derniers"));
           choisir(m);
           compter(n=>({...n,[m.id]:0}));
         }}>

@@ -1,3 +1,4 @@
+import { useFilMobile } from "../../lib/useFilMobile";
 import { lireGif, GifMessage } from "./Gifs";
 import { Video } from "./Video";
 import Entete from "../Entete";
@@ -29,9 +30,7 @@ export default function Discussion({moi, autre, retour}: Props) {
   const [menu, ouvrir] = useState<Menu | null>(null);
   const { messages, profils, pret, anciens, attente, precedent, envoyer, retirer, recharger } = useMessages(moi, autre?.id, signaler);
   const { groupes, basculer } = useReactions(messages, moi, !!autre, signaler);
-  const listeRef = useRef<HTMLDivElement>(null);
-  const suivreLeBas = useRef(true);
-  const contenu = useRef<HTMLDivElement>(null);
+  const {listeRef, suivreLeBas, contenu, position} = useFilMobile(messages, autre?.id);
   const decalage = useRef<number | null>(null);
   const [remonte, fleche] = useState(false);
   const appui = useRef<{x:number;y:number;timer:number} | null>(null);
@@ -41,20 +40,10 @@ export default function Discussion({moi, autre, retour}: Props) {
 
   useLayoutEffect(() => {
     const liste = listeRef.current!;
-    const taille = new ResizeObserver(() => {
-      if (suivreLeBas.current && liste.clientHeight) liste.scrollTop = liste.scrollHeight;
-    });
-    taille.observe(contenu.current!);
-    taille.observe(liste);
-    return () => taille.disconnect();
-  }, [listeRef, suivreLeBas]);
-
-  useLayoutEffect(() => {
-    const liste = listeRef.current!;
     if (decalage.current !== null) {
       liste.scrollTop = liste.scrollHeight - decalage.current;
       decalage.current = null;
-    } else if (suivreLeBas.current) liste.scrollTop = liste.scrollHeight;
+    }
   }, [messages, listeRef, suivreLeBas]);
 
   useEffect(() => {
@@ -107,7 +96,7 @@ export default function Discussion({moi, autre, retour}: Props) {
           const l = e.currentTarget;
           if (!l.clientHeight) return;
           const distance = l.scrollHeight - l.scrollTop - l.clientHeight;
-          suivreLeBas.current = distance <= 6;
+          position();
           fleche(distance > 180);
         }}>
         <div className="nz-liste" ref={contenu}>
