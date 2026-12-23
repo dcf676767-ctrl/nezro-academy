@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Panneau, Ancre } from "./Panneau";
 
 const key = process.env.NEXT_PUBLIC_KLIPY_APP_KEY?.trim();
@@ -59,16 +59,38 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
   const [lot,afficher]=useState<{data:Gif[];has_next:boolean} | null>(null);
   const [erreur,signaler]=useState(false);
   const [essai,retenter]=useState(0);
-  function aller(mot:string,n=1) {
-    afficher(null); signaler(false); rechercher(mot); paginer(n); retenter(v=>v+1);
+  const fin=useRef<HTMLDivElement>(null);
+  const [chargement,attendre]=useState(true);
+  function aller(mot:string) {
+    attendre(true);
+    afficher(null); signaler(false); rechercher(mot); paginer(1); retenter(v=>v+1);
   }
   useEffect(()=>{
     const abort = new AbortController();
     charger("search",{q,locale:"fr",customer_id:identifiant(),per_page:"24",page:String(page),content_filter:"high"},abort.signal)
-      .then(data=>{ if(!abort.signal.aborted) afficher(data); })
+      .then(data=>{ if(!abort.signal.aborted) {
+        afficher(prev=>({
+          data:page===1 ? data.data : [...(prev?.data || []),...data.data],
+          has_next:Boolean(data.has_next && data.data.length)
+        }));
+        attendre(false);
+      } })
       .catch(()=>{if(!abort.signal.aborted) signaler(true);});
     return ()=>abort.abort();
   },[q,page,essai]);
+  useEffect(()=>{
+    if(chargement || erreur || !lot?.has_next || !fin.current) return;
+    let actif=true;
+    const vue=new IntersectionObserver(([entree])=>{
+      if(!actif || !entree.isIntersecting) return;
+      actif=false;
+      vue.disconnect();
+      attendre(true);
+      paginer(n=>n+1);
+    },{root:fin.current.parentElement,rootMargin:"0px 0px 180px"});
+    vue.observe(fin.current);
+    return ()=>{actif=false;vue.disconnect();};
+  },[lot,chargement,erreur]);
   async function envoyer(g:Gif) {
     if(!slugOK.test(g.slug)) return;
     const url=media(g);
@@ -86,18 +108,16 @@ export function Galerie({cible,fermer,choisir}:{cible:Ancre;fermer:()=>void;choi
     </form>
     <div className="nz-gif-tags">{categories.map(([label,mot])=>
       <button key={mot} aria-pressed={mot===q} onClick={()=>{ecrire("");aller(mot);}}>{label}</button>)}</div>
-    {erreur ? <button className="nz-avant" onClick={()=>aller(q,page)}>GIFs indisponibles · Réessayer</button> :
-      !lot ? <p role="status">Chargement…</p> : <>
+    {lot && <>
         {!lot.data.length && <p>Aucun résultat. Essaie un autre mot.</p>}
         <div className="nz-gif-grid">{lot.data.map((g,i)=>
           <button key={g.slug+i} disabled={!media(g,true)||!slugOK.test(g.slug)} aria-label={"Envoyer "+g.title} onClick={()=>void envoyer(g)}>
             <img src={media(g,true)} alt={g.title} loading="lazy" referrerPolicy="no-referrer"/><Credit g={g}/>
           </button>)}</div>
-        <div className="nz-choix">
-          {page>1 && <button onClick={()=>aller(q,page-1)}>Précédents</button>}
-          {lot.has_next && <button onClick={()=>aller(q,page+1)}>Voir la suite</button>}
-        </div>
       </>}
+    {erreur ? <button className="nz-avant" onClick={()=>{signaler(false);retenter(v=>v+1);}}>GIFs indisponibles · Réessayer</button> :
+      chargement ? <p role="status">Chargement…</p> :
+      lot?.has_next && <div ref={fin} aria-hidden="true" style={{height:2}}/>}
   </Panneau>;
 }
 
@@ -128,7 +148,7 @@ export function GifMessage({slug:code,agrandir}:{slug:string;agrandir:(url:strin
   if(gif===undefined) return <small>Chargement du GIF…</small>;
   const src=gif && media(gif);
   if(!gif || !src) return <button onClick={()=>retenter(v=>v+1)}>GIF indisponible · Réessayer</button>;
-  return <><button className="nz-photo" aria-label="Agrandir le GIF" onClick={()=>agrandir(src)}>
+  return <><button className="nz-photo nz-gif-message" aria-label="Agrandir le GIF" onClick={()=>agrandir(src)}>
     <img onError={()=>essai===0 ? retenter(1) : definir(null)} alt={gif.title} src={src} referrerPolicy="no-referrer" loading="lazy"/>
-  </button><small className="nz-info">KLIPY · </small><Credit g={gif}/></>;
+  </button><Credit g={gif}/></>;
 }
