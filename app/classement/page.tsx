@@ -22,9 +22,10 @@ export default function Classement() {
   }, []);
   const medals = ["🥇","🥈","🥉"];
   return (
-    <div className="yma-page-mobile flex min-h-screen bg-gray-950 text-white">
+    <div className="yma-page-mobile flex fixed inset-x-0 top-0 h-dvh overflow-hidden bg-gray-950 text-white">
       <main className="flex-1 md:ml-64 nz-page nz-document module-enter-page">
         <header className="nz-entete"><Entete titre="Classement">Les membres les plus avancés</Entete></header>
+        <div className="nz-contenu" tabIndex={0} role="region" aria-label="Contenu du classement">
 
         <div className="flex flex-col gap-3 max-w-2xl">
           {classement.map((m,i) => (
@@ -42,6 +43,7 @@ export default function Classement() {
               <div className="text-blue-400 font-bold text-lg max-md:shrink-0">{m.pct}%</div>
             </div>
           ))}
+        </div>
         </div>
       </main>
     </div>

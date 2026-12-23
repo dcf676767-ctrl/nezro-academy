@@ -91,9 +91,10 @@ export default function Calendrier() {
   const evenementsJourSelectionne = selectedDay ? evenements.filter(e => e.date === selectedDay) : [];
 
   return (
-    <div className="yma-page-mobile flex min-h-screen bg-gray-950">
+    <div className="yma-page-mobile flex fixed inset-x-0 top-0 h-dvh overflow-hidden bg-gray-950">
       <main className="flex-1 md:ml-64 nz-page nz-document module-enter-page">
         <header className="nz-entete"><Entete titre="Calendrier">Lives, deadlines et événements de la communauté</Entete></header>
+        <div className="nz-contenu" tabIndex={0} role="region" aria-label="Contenu du calendrier">
 
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -180,6 +181,7 @@ export default function Calendrier() {
               </div>
             )}
           </div>
+        </div>
         </div>
       </main>
     </div>

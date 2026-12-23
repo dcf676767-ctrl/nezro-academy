@@ -207,8 +207,13 @@
 .nz-page .nz-entete, .nz-page .nz-compose {
   font:15px/1.45 var(--font-geist-sans),Arial,sans-serif;
 }
-.nz-document { padding:0 var(--gouttiere) 32px; }
-.nz-document > .nz-entete { margin:0 calc(-1 * var(--gouttiere)) 28px; }
+.nz-document { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+.nz-document > .nz-contenu {
+  flex:1; min-height:0; min-width:0;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  padding:28px var(--gouttiere) max(32px, env(safe-area-inset-bottom));
+}
+.nz-contenu:focus-visible { outline:2px solid #86b9ff; outline-offset:-2px; }
 .nz-entete .nz-symbole { display:inline-grid; font-size:20px; }
 .nz-fil-ia { padding-inline:var(--gouttiere); background:rgb(6 11 22 / .48); }
 .nz-page .nz-compose { background:rgb(6 11 22 / .48); }
@@ -223,7 +228,7 @@
 }
 @media (width < 48rem) {
   .nz-page .nz-entete { padding:10px 68px 10px 12px; min-height:74px; gap:9px; }
-  .nz-document > .nz-entete { margin-bottom:18px; }
+  .nz-document > .nz-contenu { padding-top:18px; overscroll-behavior:none; touch-action:pan-y pinch-zoom; }
   .nz-page .nz-identite h1 { white-space:normal; }
 }
 @media (width < 23rem) {
