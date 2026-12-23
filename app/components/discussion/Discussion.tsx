@@ -1,3 +1,4 @@
+import { lireGif, GifMessage } from "./Gifs";
 import { Video } from "./Video";
 import Entete from "../Entete";
 import { useEffect, useLayoutEffect, useRef, useState, Fragment, type PointerEvent } from "react";
@@ -127,7 +128,8 @@ export default function Discussion({moi, autre, retour}: Props) {
             const precedent = messages[i-1];
             const date = jour(m.created_at);
             const nouveauJour = !precedent || jour(precedent.created_at) !== date;
-            const suite = !m.image_url && !m.video_path && !nouveauJour && auteur(precedent) === id && Date.parse(m.created_at)-Date.parse(precedent.created_at)<180000;
+            const gif = lireGif(m.content);
+            const suite = !gif && !m.image_url && !m.video_path && !nouveauJour && auteur(precedent) === id && Date.parse(m.created_at)-Date.parse(precedent.created_at)<180000;
             const sticker = stickers.find(s=>s.code === m.content);
             const groupe = groupes.get(m.id);
             return <Fragment key={m.id}>
@@ -151,7 +153,7 @@ export default function Discussion({moi, autre, retour}: Props) {
                   {m.image_url && <button className="nz-photo" aria-haspopup="dialog" aria-label="Agrandir la photo" onClick={()=>agrandir(m.image_url!)}>
                     <img alt="" src={m.image_url} draggable={false}/>
                   </button>}
-                  {sticker ? <Sticker item={sticker}/> : m.content && <p>{m.content}</p>}
+                  {gif ? <GifMessage key={gif} slug={gif} agrandir={agrandir}/> : sticker ? <Sticker item={sticker}/> : m.content && <p>{m.content}</p>}
                   {groupe && <div className="nz-compteurs">
                     {[...groupe].map(([emoji, utilisateurs])=>{
                       const moiAussi = utilisateurs.has(moi);

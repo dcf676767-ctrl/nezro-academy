@@ -1,3 +1,4 @@
+import { actif, Galerie } from "./Gifs";
 import { useLayoutEffect, useState, useRef } from "react";
 import { Icone } from "./Icone";
 import { Panneau, Ancre } from "./Panneau";
@@ -8,6 +9,7 @@ export function Composition({prive, envoyer, signaler}: {
   const [texte, ecrire] = useState("");
   const [enCours, patienter] = useState(false);
   const [menu, ouvrir] = useState<Ancre | null>(null);
+  const [gif, ouvrirGif] = useState<Ancre | null>(null);
   const zone = useRef<HTMLTextAreaElement>(null);
   const photo = useRef<HTMLInputElement>(null);
   const verrou = useRef(false);
@@ -64,12 +66,23 @@ export function Composition({prive, envoyer, signaler}: {
             void poster();
           }
         }}/>
+      {actif && <button type="button" className="nz-outil nz-gif-open" disabled={enCours} aria-haspopup="dialog"
+        aria-label="Choisir un GIF" onClick={e=>ouvrirGif(e.currentTarget.getBoundingClientRect())}>GIF</button>}
       <button type="button" aria-label="Émojis" title="Émojis" aria-haspopup="dialog" className="nz-outil"
         onClick={e=>ouvrir(e.currentTarget.getBoundingClientRect())}><Icone type="sourire" taille={22}/></button>
       <button className="nz-envoi" type="button" aria-label="Envoyer" disabled={enCours || !texte.trim()} onClick={()=>void poster()}>
         <Icone type="envoi"/>
       </button>
     </div>
+    {gif && <Galerie cible={gif} fermer={()=>ouvrirGif(null)} choisir={async code=>{
+      if (verrou.current) return false;
+      verrou.current=true;
+      ouvrirGif(null);
+      patienter(true);
+      try { await envoyer(code); return true; }
+      catch { signaler("GIF non envoyé. Réessaie."); return false; }
+      finally { verrou.current=false; patienter(false); }
+    }}/>}
     {menu && <Panneau titre="Émojis" cible={menu} fermer={()=>ouvrir(null)}>
       <div className="nz-emojis">
         {emojis.map(e=><button type="button" key={e} onClick={()=>inserer(e)} aria-label={"Insérer " + e}>{e}</button>)}
