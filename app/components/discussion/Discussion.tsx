@@ -119,7 +119,7 @@ export default function Discussion({moi, autre, retour}: Props) {
           {pret && !messages.length && <div className="nz-vide">
             <Icone type={autre ? "prive" : "salon"} taille={32}/>
             <strong>{autre ? nom(autre) : "Communauté"}</strong>
-            <p>Envoie le premier message ou un sticker.</p>
+            <p>Envoie le premier message.</p>
           </div>}
           {messages.map((m,i)=>{
             const id = auteur(m);
@@ -162,8 +162,15 @@ export default function Discussion({moi, autre, retour}: Props) {
                     })}
                   </div>}
                 </div>
+                <div className="nz-actions">
                 <button className="nz-outil nz-reagir" title="Réagir et plus" aria-label="Réagir et plus" aria-haspopup="dialog"
                   onClick={e=>ouvrir({id:m.id,cible:e.currentTarget.getBoundingClientRect()})}><Icone type="reagir" taille={19}/></button>
+                  {(moi===ADMIN_ID || (autre && id===moi)) &&
+                    <button className="nz-outil nz-supprimer" title="Supprimer le message" aria-label="Supprimer le message" aria-haspopup="dialog"
+                      onClick={e=>ouvrir({id:m.id,confirmation:true,cible:e.currentTarget.getBoundingClientRect()})}>
+                      <Icone type="poubelle" taille={18}/>
+                    </button>}
+                </div>
               </article>
             </Fragment>;
           })}
@@ -194,7 +201,7 @@ export default function Discussion({moi, autre, retour}: Props) {
           <button key={e} type="button" aria-pressed={!!groupes.get(cible.id)?.get(e)?.has(moi)}
             aria-label={"Réagir avec " + e} onClick={()=>{ouvrir(null);void basculer(cible.id,e);}}>{e}</button>
         )}</div>
-        {(autre ? auteur(cible)===moi : moi===ADMIN_ID) &&
+        {(moi===ADMIN_ID || (autre && auteur(cible)===moi)) &&
           <button className="nz-danger" onClick={()=>ouvrir({...menu, confirmation:true})}><Icone type="poubelle" taille={16}/>Supprimer le message</button>}
       </>}
     </Panneau>}

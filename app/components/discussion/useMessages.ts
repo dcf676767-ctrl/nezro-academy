@@ -124,11 +124,11 @@ export function useMessages(moi: string, autre: string | undefined, signaler: (s
 
   async function retirer(id: Id) {
     const cible = messages.find(m => m.id === id);
-    if (!cible || (autre ? auteur(cible) !== moi : moi !== ADMIN_ID)) return;
+    if (!cible || (moi !== ADMIN_ID && (!autre || auteur(cible) !== moi))) return;
     const { data, error } = await supabase.from(table).delete().eq("id",id).select("id");
     if (error || !data?.length) { signaler("Ce message n’a pas pu être supprimé."); return; }
     modifier(l => l.filter(m => m.id !== id));
-    if (cible.video_path) {
+    if (cible.video_path && (!autre || auteur(cible) === moi)) {
       const res = await supabase.storage.from("nezro-videos").remove([cible.video_path]);
       if (res.error || !res.data?.length) signaler("Message retiré. Suppression du fichier à vérifier.");
     }

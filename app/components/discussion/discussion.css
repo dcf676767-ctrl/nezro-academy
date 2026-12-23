@@ -246,3 +246,13 @@
 @media (width < 48rem) {
   .nz-chat { background-color:rgb(6 11 22 / .26); }
 }
+
+.nz-actions { display:flex; justify-content:flex-end; gap:4px; }
+.nz-chat .nz-supprimer { display:none; }
+@media (hover:hover) and (pointer:fine) {
+  .nz-message { grid-template-columns:40px minmax(0,1fr) 76px; }
+  .nz-chat .nz-supprimer { display:grid; width:36px; height:36px; background:#192841; box-shadow:0 0 0 1px var(--bord); }
+  .nz-suite .nz-supprimer { margin-block:-5px; }
+  .nz-message:not(:hover,:focus-within) .nz-actions { opacity:0; }
+  .nz-chat .nz-actions .nz-supprimer:hover, .nz-chat .nz-supprimer:focus-visible { background:#522638; color:#ff9daa; }
+}
