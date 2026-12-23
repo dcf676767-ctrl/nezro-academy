@@ -1,3 +1,4 @@
+import Entete from "../Entete";
 import { useEffect, useLayoutEffect, useRef, useState, Fragment, type PointerEvent } from "react";
 import VisionneusePhoto from "../VisionneusePhoto";
 import { ADMIN_ID, Id, Profil, auteur, nom, participants, reactions, heure, jour } from "./model";
@@ -87,10 +88,9 @@ export default function Discussion({moi, autre, retour}: Props) {
       {autre ? <>
         {retour && <button className="nz-outil nz-retour" aria-label="Retour aux conversations" onClick={retour}><Icone type="retour"/></button>}
         <Avatar profil={autre}/>
-        <div className="nz-identite"><h1>{nom(autre)}</h1><p><Icone type="prive" taille={13}/> Chat privé</p></div>
+        <div className="nz-identite"><h1>{nom(autre)}</h1><p><span aria-hidden="true">💬</span> Chat privé</p></div>
       </> : <>
-        <span className="nz-salon"><Icone type="salon" taille={23}/></span>
-        <div className="nz-identite"><h1>Communauté</h1><p>Nezro Academy</p></div>
+        <Entete titre="Communauté">Nezro Academy</Entete>
         <button className="nz-participants" onClick={e=>ouvrir({participants:true, cible:e.currentTarget.getBoundingClientRect()})}
           aria-haspopup="dialog" aria-label={`Participants récents (${membres.length})`} title="Participants récents">
           <span className="nz-pile">{membres.slice(0,3).map(id=><Avatar key={id} profil={profils[id]}/>)}</span>

@@ -1,4 +1,5 @@
 "use client";
+import Entete from "../components/Entete";
 import { Barlow_Condensed } from "next/font/google";
 const fontTitre = Barlow_Condensed({ subsets: ["latin"], weight: "800" });
 import { useState, useEffect, useLayoutEffect, useCallback } from "react";
@@ -146,15 +147,8 @@ export default function Programme() {
   }, [progression]);
   return (
     <div className="yma-page-mobile flex min-h-screen bg-gray-950 text-white">
-      <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
-        <div className="flex flex-col items-center mb-8">
-          <div className="glow-title-wrap">
-            <div className="glow-title-inner px-10 py-6">
-              <h2 className="text-6xl font-bold text-white text-center">YMA</h2>
-              <p className="text-gray-400 text-center mt-2">YouTube Money Academy</p>
-            </div>
-          </div>
-        </div>
+      <main className="flex-1 md:ml-64 nz-page nz-document module-enter-page">
+        <header className="nz-entete"><Entete titre="Programme">YouTube Money Academy · YMA</Entete></header>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {modules.map((mod, modIndex) => (
             <button key={mod.id} id={`module-${mod.id}`} onClick={(e) => { if ((mod as any).locked) return; handleClick(e, mod.id); }}

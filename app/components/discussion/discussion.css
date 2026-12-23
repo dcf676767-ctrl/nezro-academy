@@ -102,7 +102,7 @@
   max-height:min(145px,26dvh); resize:none; background:none; color:white; overflow-wrap:anywhere;
 }
 .nz-champ textarea::placeholder, .nz-recherche input::placeholder { color:#9daec9; }
-.nz-chat .nz-envoi { margin-left:3px; background:#2767ff; color:white; }
+:is(.nz-chat,.nz-page) .nz-envoi { margin-left:3px; background:#2767ff; color:white; }
 .nz-envoi:enabled:hover { background:#417fff; }
 .nz-envoi:disabled { background:#3059af; color:#d0e0ff; }
 .nz-vide { flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center; gap:6px; padding:44px 14px; color:var(--gris); overflow-wrap:anywhere; }
@@ -190,9 +190,44 @@
   .nz-pop-titre { padding-top:12px; }
 }
 @media (width < 23rem) {
-  .nz-chat .nz-salon, .nz-smiley { display:none; }
+  .nz-smiley { display:none; }
   .nz-emojis button { font-size:21px; }
 }
 @media (width >= 27rem) and (width < 48rem) {
   .nz-pile { display:flex; }
+}
+
+/* Le bandeau et les champs reprennent les dimensions des discussions. */
+.nz-page {
+  --bord:rgb(164 191 248 / .14);
+  --gris:#a4b2cb;
+  --gouttiere:clamp(16px,2.4vw,36px);
+  min-width:0; color:#f4f7ff;
+}
+.nz-page .nz-entete, .nz-page .nz-compose {
+  font:15px/1.45 var(--font-geist-sans),Arial,sans-serif;
+}
+.nz-document { padding:0 var(--gouttiere) 32px; }
+.nz-document > .nz-entete { margin:0 calc(-1 * var(--gouttiere)) 28px; }
+.nz-entete .nz-symbole { display:inline-grid; font-size:20px; }
+.nz-fil-ia { padding-inline:var(--gouttiere); background:rgb(6 11 22 / .48); }
+.nz-page .nz-compose { background:rgb(6 11 22 / .48); }
+.nz-page .nz-champ button:enabled { cursor:pointer; }
+.nz-page .nz-champ .nz-outil { color:var(--gris); }
+.nz-page .nz-champ .nz-outil:hover { color:white; background:#7098ee22; }
+.nz-page .nz-champ textarea:first-child { padding-left:12px; }
+.nz-page .nz-identite p { display:block; overflow-wrap:anywhere; }
+@media (width < 56rem) {
+  .nz-page { --gouttiere:12px; }
+  .nz-contacts .nz-entete { padding-right:68px; }
+}
+@media (width < 48rem) {
+  .nz-page .nz-entete { padding:10px 68px 10px 12px; min-height:74px; gap:9px; }
+  .nz-document > .nz-entete { margin-bottom:18px; }
+  .nz-page .nz-identite h1 { white-space:normal; }
+}
+@media (width < 23rem) {
+  .nz-entete .nz-symbole { width:32px; height:32px; font-size:17px; }
+  .nz-chat .nz-participants { gap:3px; padding:4px 6px; }
+  .nz-chat .nz-participants svg:last-child { display:none; }
 }

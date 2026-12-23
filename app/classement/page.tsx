@@ -1,4 +1,5 @@
 "use client";
+import Entete from "../components/Entete";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { TOTAL_CHAPITRES } from "../lib/modulesData";
@@ -22,9 +23,9 @@ export default function Classement() {
   const medals = ["🥇","🥈","🥉"];
   return (
     <div className="yma-page-mobile flex min-h-screen bg-gray-950 text-white">
-      <main className="flex-1 md:ml-64 p-8 max-md:px-4 pt-4 md:pt-8 module-enter-page">
-        <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">🏆 Classement</h1>
-        <p className="text-gray-400 mb-8 text-center">Les membres les plus avancés</p>
+      <main className="flex-1 md:ml-64 nz-page nz-document module-enter-page">
+        <header className="nz-entete"><Entete titre="Classement">Les membres les plus avancés</Entete></header>
+
         <div className="flex flex-col gap-3 max-w-2xl">
           {classement.map((m,i) => (
             <div key={m.id} className={`flex items-center gap-4 max-md:gap-2 bg-gray-900 border rounded-2xl p-4 transition-all ${i===0?"border-yellow-500":i===1?"border-gray-400":i===2?"border-orange-400":"border-gray-800"}`}>

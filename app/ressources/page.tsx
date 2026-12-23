@@ -1,4 +1,5 @@
 "use client";
+import Entete from "../components/Entete";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
@@ -144,9 +145,9 @@ export default function Ressources() {
 
   return (
     <div className="yma-page-mobile flex min-h-screen bg-gray-950">
-      <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
-        <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">🛠️ Ressources</h1>
-        <p className="text-gray-400 mb-8 text-center">{ressources.length} outils sélectionnés pour faire exploser ta chaîne</p>
+      <main className="flex-1 md:ml-64 nz-page nz-document module-enter-page">
+        <header className="nz-entete"><Entete titre="Ressources">{ressources.length} outils sélectionnés pour faire exploser ta chaîne</Entete></header>
+
 
         <input value={search} onChange={e => setSearch(e.target.value)}
           placeholder="🔍 Rechercher un outil..."

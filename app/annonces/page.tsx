@@ -1,4 +1,7 @@
 "use client";
+import Entete from "../components/Entete";
+import { Icone } from "../components/discussion/Icone";
+import { Saisie } from "../components/Saisie";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useRouter } from "next/navigation";
@@ -240,11 +243,8 @@ export default function Annonces() {
 
   return (
     <div className="flex bg-transparent md:min-h-screen max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:h-dvh max-md:overflow-hidden">
-      <main className="flex-1 md:ml-64 flex flex-col md:h-screen max-md:h-full max-md:min-w-0 max-md:overflow-hidden pt-2 md:pt-0 module-enter-page">
-        <div className="p-6 border-b border-gray-800 max-md:shrink-0">
-          <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">📢 Annonces</h1>
-          <p className="text-gray-400 text-center">{isAdmin ? "Publie une annonce pour tous les membres" : "Les annonces de l'equipe Nezro Academy"}</p>
-        </div>
+      <main className="flex-1 md:ml-64 flex flex-col md:h-screen max-md:h-full max-md:min-w-0 max-md:overflow-hidden nz-page module-enter-page">
+        <header className="nz-entete"><Entete titre="Annonces">{isAdmin ? "Publie pour tous les membres" : "Les actualités de Nezro Academy"}</Entete></header>
 
         <div
           ref={scrollRef}
@@ -362,7 +362,7 @@ export default function Annonces() {
         </div>
 
         {isAdmin && (
-          <div className="p-4 border-t border-gray-800 relative max-md:shrink-0 max-md:min-w-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="nz-compose relative min-w-0">
             {imagePreview && (
               <div className="mb-3 relative inline-block max-md:max-w-full">
                 <img src={imagePreview} className="h-24 rounded-lg max-md:object-contain" alt="" />
@@ -370,25 +370,19 @@ export default function Annonces() {
               </div>
             )}
             {showEmojis && (
-              <div className="absolute bottom-20 left-4 bg-gray-800 border border-gray-700 rounded-xl p-3 grid grid-cols-6 gap-2 shadow-2xl z-50">
+              <div className="absolute bottom-full right-4 max-w-[90%] max-h-[45dvh] overflow-y-auto bg-gray-800 border border-gray-700 rounded-xl p-3 grid grid-cols-6 gap-2 shadow-2xl z-50">
                 {EMOJIS.map(e => (
                   <button key={e} onClick={() => { setContenu(contenu + e); setShowEmojis(false); }} className="text-2xl hover:scale-125 transition-transform">{e}</button>
                 ))}
               </div>
             )}
-            <div className="flex items-center gap-2">
+            <div className="nz-champ">
               <input ref={fileRef} type="file" accept="image/*" onChange={choisirImage} className="hidden" />
-              <button onClick={() => fileRef.current?.click()} className="text-gray-400 hover:text-white p-2 text-xl">📷</button>
-              <button onClick={() => setShowEmojis(!showEmojis)} className="text-gray-400 hover:text-white p-2 text-xl">😀</button>
-              <input
-                value={contenu}
-                onChange={e => setContenu(e.target.value)}
-                onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); envoyer(); } }}
-                placeholder="Ecris une annonce..."
-                className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 max-md:min-w-0 max-md:text-base"
-              />
-              <button onClick={envoyer} disabled={envoi || (!contenu.trim() && !imageFile)} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors">
-                {envoi ? "..." : "Publier"}
+              <button className="nz-outil" aria-label="Joindre une photo" onClick={() => fileRef.current?.click()}><Icone type="joint" taille={22}/></button>
+              <Saisie texte={contenu} ecrire={setContenu} envoyer={envoyer} indication="Écris une annonce…" />
+              <button className="nz-outil" aria-label="Émojis" aria-expanded={showEmojis} onClick={() => setShowEmojis(!showEmojis)}><Icone type="sourire" taille={22}/></button>
+              <button onClick={envoyer} aria-label="Publier" title="Publier" disabled={envoi || (!contenu.trim() && !imageFile)} className="nz-envoi">
+                <Icone type="envoi"/>
               </button>
             </div>
           </div>

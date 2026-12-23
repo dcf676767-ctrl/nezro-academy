@@ -1,4 +1,5 @@
 "use client";
+import Entete from "../components/Entete";
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -60,7 +61,7 @@ export default function Chat() {
     .sort((a,b)=>Number(!!nonLus[b.id])-Number(!!nonLus[a.id]));
   return <main className={"nz-chat module-enter-page" + (autre ? " nz-ouvert" : "")}>
     {admin && <section className="nz-contacts" aria-label="Conversations">
-      <div className="nz-entete"><div className="nz-identite"><h1>Conversations</h1><p>{membres.length} membres</p></div></div>
+      <div className="nz-entete"><Entete titre="Chat privé">{membres.length} membres</Entete></div>
       <label className="nz-recherche"><Icone type="recherche" taille={17}/>
         <input type="search" aria-label="Rechercher un membre" placeholder="Rechercher un membre" value={recherche} onChange={e=>chercher(e.target.value)}/>
       </label>

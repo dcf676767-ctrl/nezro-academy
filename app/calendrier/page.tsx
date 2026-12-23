@@ -1,4 +1,5 @@
 "use client";
+import Entete from "../components/Entete";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 const MOIS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
@@ -91,9 +92,9 @@ export default function Calendrier() {
 
   return (
     <div className="yma-page-mobile flex min-h-screen bg-gray-950">
-      <main className="flex-1 md:ml-64 p-8 max-md:px-4 pt-4 md:pt-8 module-enter-page">
-        <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 text-center">📅 Calendrier</h1>
-        <p className="text-gray-400 mb-8 text-center">Lives, deadlines et événements de la communauté</p>
+      <main className="flex-1 md:ml-64 nz-page nz-document module-enter-page">
+        <header className="nz-entete"><Entete titre="Calendrier">Lives, deadlines et événements de la communauté</Entete></header>
+
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2 max-md:min-w-0 max-md:p-3 bg-gray-900 border border-gray-800 rounded-2xl p-6">
