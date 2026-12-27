@@ -2,8 +2,7 @@
 import Entete from "../components/Entete";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-const _sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+import { supabase as _sb } from "../lib/supabase";
 function useAuth() {
   const router = useRouter();
   useEffect(() => {

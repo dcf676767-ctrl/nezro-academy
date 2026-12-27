@@ -1,16 +1,18 @@
 "use client";
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
-import {supabase} from "../lib/supabase";
+import Link from "next/link";
+import {supabase,lireSession} from "../lib/supabase";
 
 export default function Bienvenue(){
   const router=useRouter();
   const [first,setFirst]=useState<boolean|null>(null);
+  const [essai,relancer]=useState(0);
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
     let active=true;
     async function check(){
-      const {data:{session}}=await supabase.auth.getSession();
+      const session=await lireSession();
       if(!active)return;
       if(!session)return router.replace("/auth");
       const {data,error}=await supabase.rpc("accueil_nezro");
@@ -21,7 +23,7 @@ export default function Bienvenue(){
     }
     void check().catch(()=>{if(active)setFailed(true)});
     return ()=>{active=false};
-  },[router]);
+  },[router,essai]);
   return <main className="nz-visible fixed inset-0 grid place-items-center px-5 py-10 text-center text-white overflow-y-auto"
     style={{background:"radial-gradient(ellipse at 50% 32%,#143875 0%,#091733 36%,#050916 78%)"}}>
     <style>{`@keyframes nzLever{from{opacity:0;transform:translateY(12px)}}
@@ -36,7 +38,7 @@ export default function Bienvenue(){
         .nz-retour>*{animation-duration:.6s}
         .nz-retour .nz-reflet{animation-duration:.72s}
       }`}</style>
-    {failed ? <button onClick={()=>location.reload()}>Accueil indisponible · Réessayer</button> :
+    {failed ? <button onClick={()=>{setFailed(false);relancer(n=>n+1)}}>Accueil indisponible · Réessayer</button> :
     first===null ? <span className="sr-only" role="status">Ouverture de l’académie</span> :
     <section className={first?"nz-arrivee":"nz-arrivee nz-retour"}>
       <div aria-hidden="true" className="relative mx-auto mb-8 size-20">
@@ -50,7 +52,7 @@ export default function Bienvenue(){
       <span className="text-xs font-semibold tracking-[.22em] uppercase text-blue-300">Nezro Academy</span>
       <h1 className="mt-3 text-4xl sm:text-5xl font-bold tracking-tight">{first?"Bienvenue à bord !":"Bon retour !"}</h1>
       <p className="mx-auto mt-4 mb-8 max-w-sm leading-6 text-slate-300">{first?"Commence par l’introduction, puis avance à ton rythme.":"Prêt pour la suite ? Retrouve tes modules et ta progression."}</p>
-      <a href="/programme" className="inline-block bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Reprendre mon programme"} <span className="ml-3" aria-hidden="true">→</span></a>
+      <Link replace href="/programme" className="inline-block bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Reprendre mon programme"} <span className="ml-3" aria-hidden="true">→</span></Link>
     </section>}
   </main>
 }

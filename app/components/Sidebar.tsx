@@ -2,7 +2,7 @@
 import {Badges,useBadges} from "../lib/badges";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { supabase } from "../lib/supabase";
+import { supabase, lireSession } from "../lib/supabase";
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
@@ -330,9 +330,9 @@ export function Acces({children}:{children:React.ReactNode}){
       if(busy||!active)return;
       busy=true;
       try{
-        const {data:{session}}=await supabase.auth.getSession();
+        const session=await lireSession();
         if(!active)return;
-        if(!session){window.location.replace("/auth");return}
+        if(!session){setId("");window.location.replace("/auth");return}
         const {data,error}=await supabase.from("profiles").select("statut").eq("id",session.user.id).maybeSingle();
         if(!active)return;
         if(error)throw error;

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../lib/supabase";
+import { supabase, lireSession } from "../lib/supabase";
 export default function Auth() {
   const router = useRouter();
   const [mode, setMode] = useState<"login"|"signup">("signup");
@@ -32,13 +32,12 @@ export default function Auth() {
   };
 
   const [connected,setConnected] = useState(false);
+  const [retard,setRetard] = useState(false);
   useEffect(() => {
     if (!connected) return;
-    const fallback = window.setTimeout(() => {
-      if (window.location.pathname === "/auth") window.location.replace("/bienvenue");
-    }, 1800);
     router.replace("/bienvenue");
-    return () => window.clearTimeout(fallback);
+    const timer=window.setTimeout(()=>setRetard(true),5000);
+    return ()=>window.clearTimeout(timer);
   }, [connected,router]);
 
   const handleSubmit = async (form: HTMLFormElement) => {
@@ -64,6 +63,12 @@ export default function Auth() {
       if (error) { setMessage("Email ou mot de passe incorrect."); setLoading(false); return; }
       if (!data.session) { setMessage("Session introuvable. Réessaie de te connecter."); setLoading(false); return; }
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      const current=await lireSession();
+      if(current?.user.id!==data.session.user.id){
+        setMessage("La session n’a pas pu être conservée. Vérifie que le navigateur autorise le stockage du site.");
+        setLoading(false);
+        return;
+      }
       setConnected(true);
     }
   };
@@ -75,6 +80,10 @@ export default function Auth() {
     await supabase.from("profiles").update({ nom, bio, avatar_url: avatarUrl }).eq("id", userId);
     router.push("/bloque");
   };
+
+  if (retard) return <main className="nz-auth min-h-dvh grid place-items-center text-white">
+    <button onClick={()=>router.replace("/bienvenue")}>Ouverture lente · Réessayer sans ressaisir tes identifiants</button>
+  </main>;
 
   if (step === "profil") {
     return (

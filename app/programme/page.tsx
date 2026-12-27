@@ -3,8 +3,7 @@ import { Barlow_Condensed } from "next/font/google";
 const fontTitre = Barlow_Condensed({ subsets: ["latin"], weight: "800" });
 import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+import { supabase, lireSession } from "../lib/supabase";
 const modules = [
   { id: 10, titre: "Introduction", label: "Intro", description: "Bienvenue dans le programme.", image: "/introduction.jpg", chapitres: 1, customThumb: true },
   { id: 11, titre: "Mind-set et organisation", label: "Mindset", description: "Développe le mindset et l'organisation d'un créateur qui réussit.", image: "/module-mindset.webp", chapitres: 2, customThumb: true },
@@ -45,6 +44,7 @@ export default function Programme() {
   const router = useRouter();
   // inject glow style
   if (typeof document !== "undefined" && !document.getElementById("glow-style")) { const s = document.createElement("style"); s.id = "glow-style"; s.textContent = glowStyle; document.head.appendChild(s); }
+  const [erreurSession,setErreurSession]=useState(false);
   const [pret, setPret] = useState(false);
   const [progression, setProgression] = useState<{[key:number]:number}>({});
   const [userId, setUserId] = useState("");
@@ -59,12 +59,15 @@ export default function Programme() {
     setProgression(prev => JSON.stringify(prev) === JSON.stringify(prog) ? prev : prog);
   }, []);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) { window.location.replace("/auth"); return; }
+    let actif=true;
+    lireSession().then(session=>{
+      if(!actif)return;
+      if(!session){router.replace("/auth");return}
       setUserId(session.user.id);
       setPret(true);
       loadProgression(session.user.id);
-    });
+    }).catch(()=>{if(actif)setErreurSession(true)});
+    return ()=>{actif=false};
   }, []);
   useEffect(() => {
     if (!userId) return;
@@ -144,6 +147,7 @@ export default function Programme() {
     if (Object.keys(progression).length === 0) return;
     try { sessionStorage.setItem("programme_progression", JSON.stringify(progression)); } catch {}
   }, [progression]);
+  if(erreurSession)return <button className="m-auto text-white" onClick={()=>location.reload()}>Session indisponible · Réessayer</button>;
   return (
     <div className="yma-page-mobile flex min-h-screen bg-gray-950 text-white">
       <main className="flex-1 md:ml-64 p-8 pt-4 md:pt-8 module-enter-page">
