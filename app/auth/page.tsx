@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 export default function Auth() {
@@ -31,8 +31,22 @@ export default function Auth() {
     setUploading(false);
   };
 
-  const handleSubmit = async () => {
+  const [connected,setConnected] = useState(false);
+  useEffect(() => {
+    if (!connected) return;
+    const fallback = window.setTimeout(() => {
+      if (window.location.pathname === "/auth") window.location.replace("/bienvenue");
+    }, 1800);
+    router.replace("/bienvenue");
+    return () => window.clearTimeout(fallback);
+  }, [connected,router]);
+
+  const handleSubmit = async (form: HTMLFormElement) => {
     if (loading || (mode === "signup" && !accepte)) return;
+    const fields = new FormData(form);
+    const email = String(fields.get("email") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
+    if (!email || !password) { setMessage("Renseigne ton e-mail et ton mot de passe."); return; }
     setLoading(true); setMessage("");
     if (mode === "signup") {
       if (!nom.trim()) { setMessage("Entre ton prénom !"); setLoading(false); return; }
@@ -48,7 +62,8 @@ export default function Auth() {
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) { setMessage("Email ou mot de passe incorrect."); setLoading(false); return; }
-      router.replace("/bienvenue");
+      if (!data.session) { setMessage("Session introuvable. Réessaie de te connecter."); setLoading(false); return; }
+      setConnected(true);
     }
   };
 
@@ -59,6 +74,10 @@ export default function Auth() {
     await supabase.from("profiles").update({ nom, bio, avatar_url: avatarUrl }).eq("id", userId);
     router.push("/bloque");
   };
+
+  if (connected) return <main className="min-h-dvh grid place-items-center text-white">
+    <a className="p-4 underline" href="/bienvenue">Connexion réussie · Accéder à l’académie →</a>
+  </main>;
 
   if (step === "profil") {
     return (
@@ -145,18 +164,18 @@ export default function Auth() {
           <div className="absolute -inset-1 bg-blue-500 blur-2xl opacity-20 rounded-3xl" />
           <div className="relative bg-gray-900 border border-gray-800 rounded-2xl p-8">
             <div className="flex bg-gray-800 rounded-xl p-1 mb-6">
-              <button disabled={loading} onClick={() => setMode("signup")} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="signup"?"bg-blue-600 text-white":"text-gray-400"}`}>S'inscrire</button>
-              <button disabled={loading} onClick={() => setMode("login")} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="login"?"bg-blue-600 text-white":"text-gray-400"}`}>Se connecter</button>
+              <button disabled={loading} onClick={() => { setMode("signup"); setMessage(""); }} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="signup"?"bg-blue-600 text-white":"text-gray-400"}`}>S'inscrire</button>
+              <button disabled={loading} onClick={() => { setMode("login"); setMessage(""); }} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="login"?"bg-blue-600 text-white":"text-gray-400"}`}>Se connecter</button>
             </div>
-            <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); void handleSubmit().catch(() => { setMessage("Connexion interrompue. Réessaie."); setLoading(false); }); }}>
+            <form method="post" className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); void handleSubmit(e.currentTarget).catch(() => { setMessage("Connexion interrompue. Réessaie."); setLoading(false); }); }}>
               {mode === "signup" && (
                 <input type="text" placeholder="Ton prénom *" value={nom} onChange={e => setNom(e.target.value)}
                   className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500" />
               )}
-              <input type="email" required autoComplete="email" placeholder="Ton email" value={email} onChange={e => setEmail(e.target.value)}
+              <input name="email" type="email" required autoCapitalize="none" autoComplete="username" placeholder="Ton email" value={email} onChange={e => setEmail(e.target.value)}
                 className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500" />
               <div className="relative">
-                <input type={showPassword?"text":"password"} required autoComplete={mode==="signup"?"new-password":"current-password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)}
+                <input name="password" enterKeyHint="go" type={showPassword?"text":"password"} required autoComplete={mode==="signup"?"new-password":"current-password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)}
                   className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500 pr-12" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
                   {showPassword ? "🙈" : "👁️"}

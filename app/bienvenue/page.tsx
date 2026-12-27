@@ -22,6 +22,14 @@ export default function Bienvenue(){
     void check().catch(()=>{if(active)setFailed(true)});
     return ()=>{active=false};
   },[router]);
+  useEffect(()=>{
+    if(first===null || failed)return;
+    const timer=window.setTimeout(()=>router.replace("/programme"),first ? 3200 : 1600);
+    const fallback=window.setTimeout(()=>{
+      if(window.location.pathname==="/bienvenue")window.location.replace("/programme");
+    },first ? 5300 : 3700);
+    return ()=>{window.clearTimeout(timer);window.clearTimeout(fallback)};
+  },[first,failed,router]);
   return <main className="fixed inset-0 grid place-items-center px-5 py-10 text-center text-white overflow-y-auto"
     style={{background:"radial-gradient(ellipse at 50% 32%,#143875 0%,#091733 36%,#050916 78%)"}}>
     <style>{`@keyframes nzLever{from{opacity:0;transform:translateY(12px)}}
@@ -30,7 +38,7 @@ export default function Bienvenue(){
       @media(prefers-reduced-motion:no-preference){
         .nz-arrivee>*{animation:nzLever .52s cubic-bezier(.2,.8,.2,1) backwards}
         .nz-arrivee h1{animation-delay:.1s}.nz-arrivee p{animation-delay:.17s}
-        .nz-arrivee button{animation-delay:.24s}
+        .nz-arrivee a{animation-delay:.24s}
         .nz-arrivee i{animation:nzHalo 1.15s ease-out .12s both}
         .nz-arrivee .nz-reflet{animation:nzReflet 1s ease-in-out .1s both}
         .nz-retour>*{animation-duration:.32s}
@@ -50,7 +58,7 @@ export default function Bienvenue(){
       <span className="text-xs font-semibold tracking-[.22em] uppercase text-blue-300">Nezro Academy</span>
       <h1 className="mt-3 text-4xl sm:text-5xl font-bold tracking-tight">{first?"Bienvenue à bord !":"Bon retour !"}</h1>
       <p className="mx-auto mt-4 mb-8 max-w-sm leading-6 text-slate-300">{first?"Commence par l’introduction, puis avance à ton rythme.":"Prêt pour la suite ? Retrouve tes modules et ta progression."}</p>
-      <button onClick={()=>router.replace("/programme")} className="bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Reprendre mon programme"} <span className="ml-3" aria-hidden="true">→</span></button>
+      <a href="/programme" className="inline-block bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Reprendre mon programme"} <span className="ml-3" aria-hidden="true">→</span></a>
     </section>}
   </main>
 }
