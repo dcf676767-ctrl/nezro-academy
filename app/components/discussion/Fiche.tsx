@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {supabase} from "../../lib/supabase";
-import {nom, type Profil} from "./model";
+import {ADMIN_ID,nom, type Profil} from "./model";
 import "./discussion.css";
 
 export function Avatar({profil}: {profil?: Profil}) {
@@ -30,7 +30,7 @@ export function Fiche({id}:{id:string}){
   if(erreur)return <div className="nz-choix"><button type="button" onClick={()=>{echec(false);relire(x=>x+1)}}>Profil indisponible · Réessayer</button></div>;
   if(!membre)return <p className="nz-info" role="status">Chargement du profil…</p>;
   const bio=membre.bio?.trim();
-  const date=membre.created_at ? new Date(membre.created_at) : null;
+  const date=membre.id===ADMIN_ID && membre.created_at ? new Date(membre.created_at) : null;
   return <div className="nz-fiche">
     <Avatar profil={membre}/>
     <h2>{nom(membre)}</h2>
