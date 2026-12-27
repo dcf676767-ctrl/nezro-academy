@@ -101,11 +101,14 @@ export default function Assistant() {
     setMessages(newMessages);
     setLoading(true);
     try {
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!session || session.user.id!==userId)throw Error();
       const res = await fetch("/api/assistant", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages }),
+        headers: { Authorization:"Bearer "+session.access_token, "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: newMessages.slice(-30) }),
       });
+      if(!res.ok)throw Error();
       const data = await res.json();
       const reply = data.content?.[0]?.text || "Desole, je n'ai pas pu repondre.";
       const historique=[...newMessages,{role:"assistant" as const,content:reply}];
