@@ -263,8 +263,8 @@ export default function Sidebar() {
               </div>
             </div>
           )}
-          <div className="mx-2 flex items-center rounded-xl bg-slate-950/35" style={{marginBottom:"max(5px,env(safe-area-inset-bottom))"}}>
-            <button type="button" onClick={()=>{router.push("/profil");setMenuOpen(false);setSidebarOpen(false)}} className="min-w-0 flex-1 flex items-center gap-2 rounded-xl min-h-11 pl-1 text-left hover:bg-white/5">
+          <div className="mx-2 flex items-center justify-center gap-1 rounded-xl bg-slate-950/35" style={{marginBottom:"max(5px,env(safe-area-inset-bottom))"}}>
+            <button type="button" onClick={()=>{router.push("/profil");setMenuOpen(false);setSidebarOpen(false)}} className="min-w-0 flex items-center gap-2 rounded-xl min-h-11 pl-1 text-left hover:bg-white/5">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-600 text-white ring-1 ring-white/20">
                 {avatarUrl ? <img src={avatarUrl} className="size-8 object-cover rounded-full" alt=""/> : (nom||"M").slice(0,1).toUpperCase()}
               </span>
