@@ -1,4 +1,5 @@
 "use client";
+import {useLecture} from "../lib/badges";
 import Entete from "../components/Entete";
 import { Icone } from "../components/discussion/Icone";
 import { Saisie } from "../components/Saisie";
@@ -28,6 +29,7 @@ export default function Annonces() {
   const suivreLeBas = useRef(true);
   const [reactions, setReactions] = useState<any[]>([]);
   const [userId, setUserId] = useState("");
+  useLecture(userId,"annonces",annonces);
   const [sondages, setSondages] = useState<any[]>([]);
   const [votes, setVotes] = useState<any[]>([]);
   const [creationSondage, setCreationSondage] = useState(false);
@@ -112,11 +114,6 @@ export default function Annonces() {
         if (!surMobile() && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
       }, 100);
     }
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session) {
-      await supabase.from("annonces_vu").upsert({ user_id: session.user.id, derniere_visite: new Date().toISOString() });
-    }
-    window.dispatchEvent(new Event("annonces_vues"));
   };
 
   const chargerSondages = async () => {
@@ -216,12 +213,6 @@ export default function Annonces() {
     }
     const { data: { session } } = await supabase.auth.getSession();
     const { data: profil } = await supabase.from("profiles").select("nom,avatar_url").eq("id", session?.user.id).single();
-
-    // Marquer comme vu AVANT l'insertion pour eviter la notif sur soi-meme
-    if (session) {
-      await supabase.from("annonces_vu").upsert({ user_id: session.user.id, derniere_visite: new Date(Date.now() + 5000).toISOString() });
-    }
-    window.dispatchEvent(new Event("annonces_vues"));
 
     await supabase.from("annonces").insert({
       contenu: contenu.trim(),

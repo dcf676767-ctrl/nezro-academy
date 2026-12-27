@@ -1,4 +1,5 @@
 "use client";
+import {useLecture} from "../lib/badges";
 import Entete from "../components/Entete";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
@@ -19,6 +20,7 @@ export default function Calendrier() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ titre: "", description: "", heure: "", type: "event" });
   const [userId, setUserId] = useState("");
+  useLecture(userId,"calendrier",evenements);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -29,14 +31,10 @@ export default function Calendrier() {
       });
     });
     chargerEvenements();
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        supabase.from("calendrier_vu").upsert({ user_id: session.user.id, derniere_visite: new Date().toISOString() }, { onConflict: "user_id" }).then(() => {
-          sessionStorage.setItem("badge_calendrier", "0");
-          window.dispatchEvent(new Event("badge_calendrier_update"));
-        });
-      }
-    });
+    const refresh=()=>{if(!document.hidden)void chargerEvenements()};
+    const timer=setInterval(refresh,15000);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",refresh)};
   }, []);
 
   const chargerEvenements = async () => {

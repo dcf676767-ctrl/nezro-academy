@@ -1,3 +1,4 @@
+import {useLecture} from "../../lib/badges";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { ADMIN_ID, Id, Message, Profil, ajouter, auteur, visible } from "./model";
@@ -11,6 +12,7 @@ export function useMessages(moi: string, autre: string | undefined, signaler: (s
   const [anciens, suite] = useState(false);
   const [attente, patienter] = useState(false);
   const [essai, reessayer] = useState(0);
+  useLecture(moi,autre ? "chat:"+autre : "communaute",messages);
   const charge = useRef(false);
 
   useEffect(() => {

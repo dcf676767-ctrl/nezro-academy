@@ -1,4 +1,5 @@
 "use client";
+import {useBadges} from "../lib/badges";
 import Entete from "../components/Entete";
 
 import { useEffect, useState } from "react";
@@ -16,7 +17,7 @@ export default function Chat() {
   const [membres, lister] = useState<Profil[]>([]);
   const [recherche, chercher] = useState("");
   const [autre, choisir] = useState<Profil | null>(null);
-  const [nonLus, compter] = useState<Record<string,number>>({});
+  const {prives:nonLus}=useBadges();
   const [erreur, signaler] = useState(false);
   const admin = moi === ADMIN_ID;
 
@@ -36,22 +37,6 @@ export default function Chat() {
       if (id === ADMIN_ID) lister(data.filter(p => p.id !== id));
       else choisir(data[0]);
 
-      const date = new Date().toISOString();
-      const vu = await supabase.from("chat_vu").select("derniere_visite").eq("user_id",id).maybeSingle();
-      if (!actif || vu.error) return;
-      if (id === ADMIN_ID) {
-        const { data } = await supabase.from("messages").select("sender_id").eq("receiver_id",id)
-          .gt("created_at", vu.data?.derniere_visite || "2000-01-01").lte("created_at",date);
-        if (!actif) return;
-        const nb: Record<string,number> = {};
-        for (const m of data || []) nb[m.sender_id] = (nb[m.sender_id] || 0)+1;
-        compter(nb);
-      }
-      const res = await supabase.from("chat_vu").upsert({ user_id:id, derniere_visite:date }, {onConflict:"user_id"});
-      if (!res.error) {
-        try { sessionStorage.setItem("badge_chat","0"); } catch {}
-        window.dispatchEvent(new Event("badge_chat_update"));
-      }
     }
     void ouvrir();
     return () => { actif = false; };
@@ -69,7 +54,7 @@ export default function Chat() {
         {visibles.map(m=><button type="button" key={m.id} aria-current={autre?.id===m.id} onClick={()=>{
           if (autre?.id===m.id) window.dispatchEvent(new Event("nezro:derniers"));
           choisir(m);
-          compter(n=>({...n,[m.id]:0}));
+
         }}>
           <Avatar profil={m}/><strong>{nom(m)}</strong>
           {nonLus[m.id] > 0 && <span className="nz-badge">{nonLus[m.id]>99 ? "99+" : nonLus[m.id]}</span>}

@@ -1,4 +1,5 @@
 "use client";
+
 import Entete from "../components/Entete";
 import { Icone } from "../components/discussion/Icone";
 import { Saisie } from "../components/Saisie";
@@ -79,8 +80,20 @@ export default function Assistant() {
     };
   }, []);
 
+  useEffect(()=>{
+    function lu(){
+      if(userId && !document.hidden){
+        sessionStorage.removeItem("nz:ia:"+userId);
+        window.dispatchEvent(new Event("nz:ia"));
+      }
+    }
+    lu();
+    document.addEventListener("visibilitychange",lu);
+    return ()=>document.removeEventListener("visibilitychange",lu);
+  },[userId]);
+
   const envoyer = async () => {
-    if (!input.trim() || loading) return;
+    if (!userId || !input.trim() || loading) return;
     suivreLeBas.current = true;
     const userMsg = input.trim();
     setInput("");
@@ -95,7 +108,13 @@ export default function Assistant() {
       });
       const data = await res.json();
       const reply = data.content?.[0]?.text || "Desole, je n'ai pas pu repondre.";
-      setMessages(prev => [...prev, { role: "assistant", content: reply }]);
+      const historique=[...newMessages,{role:"assistant" as const,content:reply}];
+      sessionStorage.setItem("assistant_messages_"+userId,JSON.stringify(historique));
+      setMessages(historique);
+      if(document.hidden || window.location.pathname!=="/assistant"){
+        sessionStorage.setItem("nz:ia:"+userId,"1");
+        window.dispatchEvent(new Event("nz:ia"));
+      }
     } catch (e) {
       setMessages(prev => [...prev, { role: "assistant", content: "Erreur de connexion. Reessaie !" }]);
     }

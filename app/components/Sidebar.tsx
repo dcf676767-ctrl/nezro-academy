@@ -1,4 +1,5 @@
 "use client";
+import {Badges,useBadges} from "../lib/badges";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { supabase } from "../lib/supabase";
@@ -45,46 +46,12 @@ export default function Sidebar() {
     }
     return () => { document.body.style.overflow = ""; };
   }, [sidebarOpen]);
-  const [annoncesNonLues, setAnnoncesNonLues] = useState(0);
-  const [chatNonLus, setChatNonLus] = useState(0);
-  const [calendrierNonVu, setCalendrierNonVu] = useState(0);
-  const [communauteNonLu, setCommunauteNonLu] = useState(0);
-
+  const {annonces:annoncesNonLues,calendrier:calendrierNonVu,communaute:communauteNonLu,prives,ia}=useBadges();
+  const chatNonLus=Object.values(prives).reduce((a,b)=>a+b,0);
   useLayoutEffect(() => {
-    const p = sessionStorage.getItem("sidebar_profile");
-    if (p) { const d = JSON.parse(p); setAvatarUrl(d.avatar_url||""); setNom(d.nom||""); setIsAdmin(d.isAdmin||false); }
     const s = sessionStorage.getItem("sidebar_stats");
     if (s) setStats(JSON.parse(s));
-    const bc = sessionStorage.getItem("badge_chat");
-    if (bc) setChatNonLus(parseInt(bc));
-    const bcal = sessionStorage.getItem("badge_calendrier");
-    if (bcal) setCalendrierNonVu(parseInt(bcal));
-    const bcom = sessionStorage.getItem("badge_communaute");
-    if (bcom) setCommunauteNonLu(parseInt(bcom));
   }, []);
-
-  useEffect(() => {
-    const onCalUpdate = () => setCalendrierNonVu(0);
-    const onChatUpdate = () => setChatNonLus(0);
-    window.addEventListener("badge_calendrier_update", onCalUpdate);
-    window.addEventListener("badge_chat_update", onChatUpdate);
-    return () => {
-      window.removeEventListener("badge_calendrier_update", onCalUpdate);
-      window.removeEventListener("badge_chat_update", onChatUpdate);
-    };
-  }, []);
-
-  useEffect(() => {
-    // badge_communaute_ouverture : remise a zero immediate a l'ouverture de la page Communaute
-    if (!pathname.startsWith("/communaute")) return;
-    setCommunauteNonLu(0);
-    try { sessionStorage.setItem("badge_communaute", "0"); } catch {}
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) return;
-      supabase.from("communaute_vu").upsert({ user_id: session.user.id, derniere_visite: new Date().toISOString() }, { onConflict: "user_id" }).then(() => {});
-    });
-  }, [pathname]);
-
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
@@ -95,6 +62,7 @@ export default function Sidebar() {
 
   useEffect(() => {
     let actif = true;
+    let hb: ReturnType<typeof setInterval> | undefined;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session || !actif) return;
       supabase.from("profiles").select("avatar_url,nom,role,email").eq("id", session.user.id).single().then(({ data }) => {
@@ -105,44 +73,7 @@ export default function Sidebar() {
         sessionStorage.setItem("sidebar_profile", JSON.stringify({avatar_url:data.avatar_url||"",nom:data.nom||"",isAdmin:data.email==="dcf676767@gmail.com"}));
       });
       supabase.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", session.user.id);
-      const hb = setInterval(() => supabase.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", session.user.id), 20000);
-      const chargerNonLus = () => {
-        supabase.from("chat_vu").select("derniere_visite").eq("user_id", session.user.id).single().then((resVuChat) => {
-          const dateVuChat = resVuChat.data ? resVuChat.data.derniere_visite : "2000-01-01";
-          supabase.from("messages").select("id").eq("receiver_id", session.user.id).gt("created_at", dateVuChat).then((res) => {
-            const n = res.data ? res.data.length : 0; setChatNonLus(n); sessionStorage.setItem("badge_chat", String(n));
-          });
-        });
-      };
-      chargerNonLus();
-      const nlInterval = setInterval(chargerNonLus, 5000);
-      const chargerCalendrierNonVu = () => {
-        supabase.from("calendrier_vu").select("derniere_visite").eq("user_id", session.user.id).single().then((resVu) => {
-          const dateVu = resVu.data ? resVu.data.derniere_visite : "2000-01-01";
-          supabase.from("evenements").select("id").gt("created_at", dateVu).then((resEv) => {
-            const n2 = resEv.data ? resEv.data.length : 0; setCalendrierNonVu(n2); sessionStorage.setItem("badge_calendrier", String(n2));
-          });
-        });
-      };
-      chargerCalendrierNonVu();
-      const calInterval = setInterval(chargerCalendrierNonVu, 10000);
-      const chargerCommunauteNonLu = () => {
-        const maintenant = new Date().toISOString();
-        supabase.from("communaute_vu").select("derniere_visite").eq("user_id", session.user.id).maybeSingle().then((resVu) => {
-          const surPage = window.location.pathname.startsWith("/communaute");
-          if (surPage || !resVu.data) {
-            supabase.from("communaute_vu").upsert({ user_id: session.user.id, derniere_visite: maintenant }, { onConflict: "user_id" }).then(() => {});
-            setCommunauteNonLu(0); sessionStorage.setItem("badge_communaute", "0");
-            return;
-          }
-          supabase.from("community_messages").select("id", { count: "exact", head: true }).neq("user_id", session.user.id).gt("created_at", resVu.data.derniere_visite).then((r) => {
-            const n3 = r.count || 0; setCommunauteNonLu(n3); sessionStorage.setItem("badge_communaute", String(n3));
-          });
-        });
-      };
-      chargerCommunauteNonLu();
-      const comInterval = setInterval(chargerCommunauteNonLu, 5000);
-      return () => { clearInterval(hb); clearInterval(nlInterval); clearInterval(calInterval); clearInterval(comInterval); };
+      hb = setInterval(() => supabase.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", session.user.id), 20000);
     });
     const chargerStats = () => {
       supabase.from("profiles").select("avatar_url,role,statut,last_seen").then(({ data }) => {
@@ -171,24 +102,7 @@ export default function Sidebar() {
     };
     chargerStats();
     const si = setInterval(chargerStats, 15000);
-    return () => { actif = false; clearInterval(si); };
-  }, []);
-
-  useEffect(() => {
-    const verifierAnnonces = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-      const { data: vu } = await supabase.from("annonces_vu").select("derniere_visite").eq("user_id", session.user.id).single();
-      const dernierVu = vu ? vu.derniere_visite : "1970-01-01";
-      const { data } = await supabase.from("annonces").select("id").gt("created_at", dernierVu);
-      setAnnoncesNonLues(data ? data.length : 0);
-    };
-    verifierAnnonces();
-    window.addEventListener("annonces_vues", verifierAnnonces);
-    const sub = supabase.channel("annonces-badge-" + Math.random())
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "annonces" }, verifierAnnonces)
-      .subscribe();
-    return () => { window.removeEventListener("annonces_vues", verifierAnnonces); supabase.removeChannel(sub); };
+    return () => { actif = false; clearInterval(hb); clearInterval(si); };
   }, []);
 
   const logout = async () => { await supabase.auth.signOut(); router.push("/auth"); };
@@ -200,7 +114,7 @@ export default function Sidebar() {
     { href: "/ressources", label: "Ressources", emoji: "🛠️" },
     { href: "/classement", label: "Classement", emoji: "🏆" },
     { href: "/calendrier", label: "Calendrier", emoji: "📅", badge: calendrierNonVu },
-    { href: "/assistant", label: "Assistant IA", emoji: "🤖" },
+    { href: "/assistant", label: "Assistant IA", emoji: "🤖", badge: ia },
     { href: "/chat", label: "Chat privé", emoji: "💬", badge: chatNonLus },
     { href: "/communaute", label: "Communauté", emoji: "🌐", badge: communauteNonLu },
   ];
@@ -400,5 +314,5 @@ export function Acces({children}:{children:React.ReactNode}){
   if(libre)return <>{children}</>;
   if(failed)return <button className="m-auto text-white" onClick={()=>location.reload()}>Vérification impossible · Réessayer</button>;
   if(!id||path==="/")return <p className="m-auto text-white">Chargement…</p>;
-  return <><Sidebar/>{children}</>;
+  return <Badges key={id} id={id}><Sidebar/>{children}</Badges>;
 }
