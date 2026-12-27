@@ -1216,3 +1216,29 @@ body::before {
       #0a1124;
   }
 }
+
+/* Le clavier et les barres intégrées modifient la hauteur visible sur mobile. */
+@media (max-width: 767px) {
+  :root { --nz-height: 100vh; --nz-height: 100dvh; }
+  body .nz-visible, body .nz-chat, body .yma-page-mobile.fixed,
+  body aside.yma-menu-mobile {
+    top: var(--nz-top,0px);
+    bottom: auto;
+    height: var(--nz-height);
+    min-height: 0;
+  }
+  body .yma-page-mobile:not(.fixed), body .min-h-screen, body .nz-auth {
+    min-height: var(--nz-height);
+  }
+  body .nz-auth {
+    padding-block: 16px max(16px,env(safe-area-inset-bottom));
+  }
+  .nz-auth :is(input,textarea):not([type=checkbox]) { font-size:16px; }
+  .nz-auth > div > div:first-child { margin-bottom:16px; }
+  .nz-auth > div > div:first-child .w-24 { width:64px; height:64px; }
+  .nz-auth > div > div:first-child .text-6xl { font-size:36px; }
+  .nz-auth .rounded-2xl.p-8 { padding:18px; }
+  body .nz-visible { padding-bottom:max(16px,env(safe-area-inset-bottom)); }
+  body .yma-page-mobile.fixed > main { min-height:0; }
+  body .yma-page-mobile:not(.fixed) > main { padding-bottom:max(32px,env(safe-area-inset-bottom)); }
+}

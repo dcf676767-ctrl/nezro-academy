@@ -285,6 +285,41 @@ export default function Sidebar() {
 }
 export function Acces({children}:{children:React.ReactNode}){
   const path=usePathname();
+  useLayoutEffect(()=>{
+    const vv=window.visualViewport;
+    const mobile=window.matchMedia("(max-width: 767px)");
+    const style=document.documentElement.style;
+    let frame=0;
+    function reset(){
+      style.removeProperty("--nz-height");
+      style.removeProperty("--nz-top");
+    }
+    function measure(){
+      frame=0;
+      if(!mobile.matches){reset();return}
+      if(vv && Math.abs(vv.scale-1)>.02)return;
+      const height=vv?.height || window.innerHeight;
+      if(height<=0)return;
+      style.setProperty("--nz-height",Math.floor(height)+"px");
+      style.setProperty("--nz-top",Math.max(0,Math.round(vv?.offsetTop||0))+"px");
+    }
+    function schedule(){
+      if(!frame)frame=requestAnimationFrame(measure);
+    }
+    measure();
+    vv?.addEventListener("resize",schedule);
+    vv?.addEventListener("scroll",schedule);
+    window.addEventListener("resize",schedule);
+    window.addEventListener("pageshow",schedule);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      vv?.removeEventListener("resize",schedule);
+      vv?.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+      window.removeEventListener("pageshow",schedule);
+      reset();
+    };
+  },[]);
   const libre=["/auth","/bloque","/attente","/bienvenue"].includes(path)||path.startsWith("/legal/");
   const [id,setId]=useState("");
   const [failed,setFailed]=useState(false);

@@ -63,6 +63,7 @@ export default function Auth() {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) { setMessage("Email ou mot de passe incorrect."); setLoading(false); return; }
       if (!data.session) { setMessage("Session introuvable. Réessaie de te connecter."); setLoading(false); return; }
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       setConnected(true);
     }
   };
@@ -75,13 +76,9 @@ export default function Auth() {
     router.push("/bloque");
   };
 
-  if (connected) return <main className="min-h-dvh grid place-items-center text-white">
-    <a className="p-4 underline" href="/bienvenue">Connexion réussie · Accéder à l’académie →</a>
-  </main>;
-
   if (step === "profil") {
     return (
-      <main className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+      <main className="nz-auth min-h-dvh bg-gray-950 flex items-center justify-center px-4">
         <div className="w-full max-w-md">
           <div className="flex flex-col items-center mb-8">
             <div className="relative mb-4">
@@ -148,7 +145,7 @@ export default function Auth() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+    <main className="nz-auth min-h-dvh bg-gray-950 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
           <div className="relative mb-4">

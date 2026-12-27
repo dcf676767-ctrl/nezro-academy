@@ -30,7 +30,7 @@ export default function Bienvenue(){
     },first ? 5300 : 3700);
     return ()=>{window.clearTimeout(timer);window.clearTimeout(fallback)};
   },[first,failed,router]);
-  return <main className="fixed inset-0 grid place-items-center px-5 py-10 text-center text-white overflow-y-auto"
+  return <main className="nz-visible fixed inset-0 grid place-items-center px-5 py-10 text-center text-white overflow-y-auto"
     style={{background:"radial-gradient(ellipse at 50% 32%,#143875 0%,#091733 36%,#050916 78%)"}}>
     <style>{`@keyframes nzLever{from{opacity:0;transform:translateY(12px)}}
       @keyframes nzHalo{from{opacity:.75;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}
@@ -45,7 +45,7 @@ export default function Bienvenue(){
         .nz-retour .nz-reflet{animation-duration:.72s}
       }`}</style>
     {failed ? <button onClick={()=>location.reload()}>Accueil indisponible · Réessayer</button> :
-    first===null ? <p role="status">Vérification de ton accès…</p> :
+    first===null ? <span className="sr-only" role="status">Ouverture de l’académie</span> :
     <section className={first?"nz-arrivee":"nz-arrivee nz-retour"}>
       <div aria-hidden="true" className="relative mx-auto mb-8 size-20">
         <div className="absolute -inset-2 bg-blue-500 blur-xl opacity-50 rounded-full"/>

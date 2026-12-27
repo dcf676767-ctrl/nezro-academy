@@ -233,7 +233,7 @@ export default function Annonces() {
 
 
   return (
-    <div className="flex bg-transparent md:min-h-screen max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:h-dvh max-md:overflow-hidden">
+    <div className="nz-visible flex bg-transparent md:min-h-screen max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:h-dvh max-md:overflow-hidden">
       <main className="flex-1 md:ml-64 flex flex-col md:h-screen max-md:h-full max-md:min-w-0 max-md:overflow-hidden nz-page module-enter-page">
         <header className="nz-entete"><Entete titre="Annonces">{isAdmin ? "Publie pour tous les membres" : "Les actualités de Nezro Academy"}</Entete></header>
 
