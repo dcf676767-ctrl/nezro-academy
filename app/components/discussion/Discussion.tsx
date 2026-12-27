@@ -1,3 +1,4 @@
+import { supabase } from "../../lib/supabase";
 import { useFilMobile } from "../../lib/useFilMobile";
 import { lireGif, GifMessage } from "./Gifs";
 import { Video } from "./Video";
@@ -21,7 +22,36 @@ export function Avatar({profil}: {profil?: Profil}) {
   </span>;
 }
 
-type Menu = { cible: Ancre; id: Id; confirmation?: boolean } | { cible: Ancre; participants: true };
+type Carte = Profil & {created_at:string|null};
+function Fiche({id,moi}:{id:string;moi:string}){
+  const [membre,afficher]=useState<Carte|null>(null);
+  const [erreur,echec]=useState(false);
+  const [essai,relire]=useState(0);
+  useEffect(()=>{
+    let actif=true;
+    async function lire(){
+      const {data,error}=await supabase.from("profiles")
+        .select("id,nom,avatar_url,created_at").eq("id",id).eq("statut","accepte").maybeSingle();
+      if(error || !data)throw Error();
+      if(actif)afficher(data);
+    }
+    void lire().catch(()=>{if(actif)echec(true)});
+    return ()=>{actif=false};
+  },[id,essai]);
+  if(erreur)return <div className="nz-choix"><button type="button" onClick={()=>{echec(false);relire(x=>x+1)}}>Profil indisponible · Réessayer</button></div>;
+  if(!membre)return <p className="nz-info" role="status">Chargement du profil…</p>;
+  const date=membre.created_at?.slice(0,10);
+  return <div className="nz-fiche">
+    <Avatar profil={membre}/>
+    <h2>{nom(membre)}</h2>
+    <p>{id===ADMIN_ID?"Admin":"Membre"}{id===moi?" · Toi":""}</p>
+    {date && Number.isFinite(Date.parse(date)) && <div>
+      Membre depuis le <time dateTime={date}>{new Date(date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time>
+    </div>}
+  </div>;
+}
+
+type Menu = {cible:Ancre;fiche:string} | { cible: Ancre; id: Id; confirmation?: boolean } | { cible: Ancre; participants: true };
 type Props = { moi:string; autre?:Profil; retour?:()=>void };
 
 export default function Discussion({moi, autre, retour}: Props) {
@@ -67,6 +97,14 @@ export default function Discussion({moi, autre, retour}: Props) {
       ouvrir({id,cible});
     },480) };
   }
+  function profilBouton(id:string,personne?:Profil){
+    return {
+      type:"button" as const,
+      "aria-haspopup":"dialog" as const,
+      "aria-label":"Voir le profil de "+nom(personne),
+      onClick:(e:React.MouseEvent<HTMLButtonElement>)=>ouvrir({fiche:id,cible:e.currentTarget.getBoundingClientRect()})
+    };
+  }
   function bas() {
     suivreLeBas.current = true;
     const liste = listeRef.current!;
@@ -78,8 +116,8 @@ export default function Discussion({moi, autre, retour}: Props) {
     <header className="nz-entete">
       {autre ? <>
         {retour && <button className="nz-outil nz-retour" aria-label="Retour aux conversations" onClick={retour}><Icone type="retour"/></button>}
-        <Avatar profil={autre}/>
-        <div className="nz-identite"><h1>{nom(autre)}</h1><p><span aria-hidden="true">💬</span> Chat privé</p></div>
+        <button className="nz-portrait" {...profilBouton(autre.id,autre)}><Avatar profil={autre}/></button>
+        <div className="nz-identite"><h1><button className="nz-nom" {...profilBouton(autre.id,autre)}>{nom(autre)}</button></h1><p><span aria-hidden="true">💬</span> Chat privé</p></div>
       </> : <>
         <Entete titre="Communauté">Nezro Academy</Entete>
         <button className="nz-participants" onClick={e=>ouvrir({participants:true, cible:e.currentTarget.getBoundingClientRect()})}
@@ -131,10 +169,10 @@ export default function Discussion({moi, autre, retour}: Props) {
                 }}
                 onContextMenu={e=>{ if (appui.current || ignoreClic.current) e.preventDefault(); }}
                 onClickCapture={e=>{ if (ignoreClic.current && e.detail) { ignoreClic.current=false; e.preventDefault(); e.stopPropagation(); } }}>
-                {suite ? <time className="nz-petite-heure" dateTime={m.created_at}>{heure(m.created_at)}</time> : <Avatar profil={profil}/>}
+                {suite ? <time className="nz-petite-heure" dateTime={m.created_at}>{heure(m.created_at)}</time> : <button className="nz-portrait" {...profilBouton(id,profil)}><Avatar profil={profil}/></button>}
                 <div className="nz-texte">
                   {!suite && <div className="nz-auteur">
-                    <strong className={id===moi ? "nz-moi" : ""}>{nom(profil)}</strong>
+                    <strong className={id===moi ? "nz-moi" : ""}><button className="nz-nom" {...profilBouton(id,profil)}>{nom(profil)}</button></strong>
                     {id === ADMIN_ID && <span>Admin</span>}
                     <time dateTime={m.created_at}>{heure(m.created_at)}</time>
                   </div>}
@@ -178,10 +216,13 @@ export default function Discussion({moi, autre, retour}: Props) {
       suivreLeBas.current = true;
       requestAnimationFrame(()=>{ if (listeRef.current) bas(); });
     }}/>
+    {menu && "fiche" in menu && <Panneau titre="Profil" cible={menu.cible} fermer={()=>ouvrir(null)}>
+      <Fiche key={menu.fiche} id={menu.fiche} moi={moi}/>
+    </Panneau>}
     {menu && "participants" in menu && <Panneau titre="Participants récents" cible={menu.cible} fermer={()=>ouvrir(null)}>
       <p className="nz-info">{membres.length ? "Du plus récent au plus ancien" : "Personne n’a encore écrit ici."}</p>
-      <ul className="nz-membres">{membres.map(id=><li key={id}><Avatar profil={profils[id]}/>
-        <strong>{nom(profils[id])}</strong>{id===moi && <small>Toi</small>}</li>)}</ul>
+      <ul className="nz-membres">{membres.map(id=><li key={id}><button className="nz-ligne-profil" {...profilBouton(id,profils[id])}><Avatar profil={profils[id]}/>
+        <strong>{nom(profils[id])}</strong>{id===moi && <small>Toi</small>}</button></li>)}</ul>
     </Panneau>}
     {menu && "id" in menu && cible && <Panneau titre={menu.confirmation ? "Supprimer ce message ?" : "Réagir"} cible={menu.cible} fermer={()=>ouvrir(null)}>
       {menu.confirmation ? <div className="nz-choix">
