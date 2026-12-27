@@ -238,7 +238,8 @@ export default function Sidebar() {
           {menuOpen && (
             <div className="absolute bottom-full mb-1 mx-2 max-h-[65dvh] overflow-y-auto left-0 right-0 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl z-50">
               <div className="p-3 border-b border-gray-700">
-                <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">Mon compte</p>
+                <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">Mon compte{isAdmin?" · Admin":""}</p>
+                <p className="mt-1 text-sm text-white [overflow-wrap:anywhere]">{nom||"Membre"}</p>
               </div>
               <button onClick={() => { router.push("/profil"); setMenuOpen(false); setSidebarOpen(false); }} className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-gray-700 flex items-center gap-3 transition-colors">
                 <span className="text-base">👤</span>
@@ -262,15 +263,12 @@ export default function Sidebar() {
               </div>
             </div>
           )}
-          <div className="mx-3 mt-1 flex items-center gap-1 rounded-2xl border border-blue-200/10 bg-slate-950/50 p-1" style={{marginBottom:"max(12px,env(safe-area-inset-bottom))"}}>
-            <button type="button" onClick={()=>{router.push("/profil");setMenuOpen(false);setSidebarOpen(false)}} className="min-w-0 flex-1 flex items-center gap-2 rounded-xl p-1 text-left hover:bg-white/5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 text-white ring-1 ring-white/20">
-                {avatarUrl ? <img src={avatarUrl} className="size-9 object-cover rounded-full" alt=""/> : (nom||"M").slice(0,1).toUpperCase()}
+          <div className="mx-2 flex items-center rounded-xl bg-slate-950/35" style={{marginBottom:"max(5px,env(safe-area-inset-bottom))"}}>
+            <button type="button" onClick={()=>{router.push("/profil");setMenuOpen(false);setSidebarOpen(false)}} className="min-w-0 flex-1 flex items-center gap-2 rounded-xl min-h-11 pl-1 text-left hover:bg-white/5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-600 text-white ring-1 ring-white/20">
+                {avatarUrl ? <img src={avatarUrl} className="size-8 object-cover rounded-full" alt=""/> : (nom||"M").slice(0,1).toUpperCase()}
               </span>
-              <span className="min-w-0">
-                <span className="block text-[13px] leading-4 font-semibold text-white whitespace-normal [overflow-wrap:anywhere]">{nom||"Membre"}</span>
-                <span className="block mt-1 text-[11px] leading-3 text-blue-300">{isAdmin?"Admin":"Mon profil"}</span>
-              </span>
+              <span title={nom} className="min-w-0 truncate text-[13px] leading-5 font-semibold text-white">{nom||"Membre"}</span>
             </button>
             <button type="button" aria-label="Menu du compte et paramètres" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)} className="size-11 shrink-0 grid place-items-center rounded-xl text-blue-200 hover:bg-white/10 aria-expanded:bg-blue-500/20">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
