@@ -22,22 +22,31 @@ export default function Bienvenue(){
     void check().catch(()=>{if(active)setFailed(true)});
     return ()=>{active=false};
   },[router]);
-  return <main className="fixed inset-0 grid place-items-center px-6 text-center text-white overflow-y-auto"
-    style={{background:"radial-gradient(ellipse at 50% 32%,#173b78 0%,#0b1429 44%,#060912 85%)"}}>
-    <style>{`@keyframes arriveNz{from{opacity:0;transform:translateY(14px) scale(.96)}}
-      @keyframes retourNz{from{opacity:0;transform:translateX(-12px)}}
+  return <main className="fixed inset-0 grid place-items-center px-5 py-10 text-center text-white overflow-y-auto"
+    style={{background:"radial-gradient(ellipse at 50% 32%,#143875 0%,#091733 36%,#050916 78%)"}}>
+    <style>{`@keyframes nzLever{from{opacity:0;transform:translateY(12px)}}
+      @keyframes nzHalo{from{opacity:.75;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}
+      @keyframes nzTrace{from{stroke-dashoffset:100}}
       @media(prefers-reduced-motion:no-preference){
-        .premiereNz>*{animation:arriveNz .55s ease-out backwards}
-        .retourNz>*{animation:retourNz .32s ease-out backwards}
-        .premiereNz h1{animation-delay:.14s}.premiereNz p{animation-delay:.23s}
+        .nz-arrivee>*{animation:nzLever .52s cubic-bezier(.2,.8,.2,1) backwards}
+        .nz-arrivee h1{animation-delay:.1s}.nz-arrivee p{animation-delay:.17s}
+        .nz-arrivee button{animation-delay:.24s}
+        .nz-arrivee i{animation:nzHalo 1.15s ease-out .12s both}
+        .nz-arrivee path{stroke-dasharray:100;animation:nzTrace .85s ease-out both}
+        .nz-retour>*{animation-duration:.32s}
+        .nz-retour path{animation-duration:.48s}
       }`}</style>
     {failed ? <button onClick={()=>location.reload()}>Accueil indisponible · Réessayer</button> :
     first===null ? <p role="status">Vérification de ton accès…</p> :
-    <section className={first?"premiereNz":"retourNz"}>
-      <div className="mx-auto mb-7 grid place-items-center size-20 rounded-3xl bg-gradient-to-br from-sky-400 to-blue-700 text-5xl font-black shadow-xl shadow-blue-500/30">N</div>
-      <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">{first?"Bienvenue dans Nezro Academy !":"Content de te revoir !"}</h1>
-      <p className="mt-4 mb-8 text-blue-100">{first?"Découvre ton programme et commence par l’introduction.":"Ton programme t’attend. On reprend ? "}</p>
-      <button onClick={()=>router.replace("/programme")} className="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-xl font-semibold">{first?"Découvrir le programme":"Retrouver mon programme"} →</button>
+    <section className={first?"nz-arrivee":"nz-arrivee nz-retour"}>
+      <div aria-hidden="true" className="relative mx-auto mb-8 grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 shadow-[0_12px_60px_#2563eb70] ring-1 ring-white/30">
+        {first && <i className="absolute inset-0 rounded-3xl border border-sky-200/50"/>}
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path pathLength="100" d="M11 40V8L37 40V8" stroke="white" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </div>
+      <span className="text-xs font-semibold tracking-[.22em] uppercase text-blue-300">Nezro Academy</span>
+      <h1 className="mt-3 text-4xl sm:text-5xl font-bold tracking-tight">{first?"Bienvenue à bord !":"Bon retour !"}</h1>
+      <p className="mx-auto mt-4 mb-8 max-w-sm leading-6 text-slate-300">{first?"Commence par l’introduction, puis avance à ton rythme.":"Prêt pour la suite ? Retrouve tes modules et ta progression."}</p>
+      <button onClick={()=>router.replace("/programme")} className="bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Continuer ma formation"} <span className="ml-3" aria-hidden="true">→</span></button>
     </section>}
   </main>
 }

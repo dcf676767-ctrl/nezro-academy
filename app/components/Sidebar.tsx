@@ -236,7 +236,7 @@ export default function Sidebar() {
         </div>
         <div className="relative" ref={menuRef} onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); }} onMouseLeave={() => { closeTimer.current = setTimeout(() => setMenuOpen(false), 600); }}>
           {menuOpen && (
-            <div className="absolute bottom-14 left-0 right-0 bg-gray-800 border border-gray-700 rounded-2xl overflow-hidden shadow-2xl z-50">
+            <div className="absolute bottom-full mb-1 mx-2 max-h-[65dvh] overflow-y-auto left-0 right-0 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl z-50">
               <div className="p-3 border-b border-gray-700">
                 <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">Mon compte</p>
               </div>
@@ -262,12 +262,21 @@ export default function Sidebar() {
               </div>
             </div>
           )}
-          <div className={`flex items-center gap-3 ${!isAdmin ? "justify-center" : ""}`}>
-            <div className={`w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden flex-shrink-0 ${!isAdmin ? "ml-1" : ""}`}>
-              {avatarUrl ? <img src={avatarUrl} className="w-9 h-9 object-cover rounded-full" alt="avatar" /> : <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#9ca3af" className="w-full h-full" style={{marginTop:"4px"}}><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>}
-            </div>
-            <div className="min-w-0 flex items-center gap-2 overflow-hidden"><p className={`text-base font-semibold text-white ${isAdmin ? "truncate max-w-[120px]" : "whitespace-nowrap"}`}>{nom||"Membre"}</p>{isAdmin && <span className="flex-shrink-0 text-[10px] bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 px-1.5 py-0.5 rounded-full font-semibold">Admin</span>}</div>
-            <button onClick={() => setMenuOpen(!menuOpen)} className={`flex-shrink-0 ${isAdmin ? "-ml-1" : "ml-1 text-lg"} text-gray-400 hover:text-white transition-transform duration-200 ${menuOpen ? "rotate-45" : ""}`}>⚙️</button>
+          <div className="mx-3 mt-1 flex items-center gap-1 rounded-2xl border border-blue-200/10 bg-slate-950/50 p-1" style={{marginBottom:"max(12px,env(safe-area-inset-bottom))"}}>
+            <button type="button" onClick={()=>{router.push("/profil");setMenuOpen(false);setSidebarOpen(false)}} className="min-w-0 flex-1 flex items-center gap-2 rounded-xl p-1 text-left hover:bg-white/5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 text-white ring-1 ring-white/20">
+                {avatarUrl ? <img src={avatarUrl} className="size-9 object-cover rounded-full" alt=""/> : (nom||"M").slice(0,1).toUpperCase()}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] leading-4 font-semibold text-white whitespace-normal [overflow-wrap:anywhere]">{nom||"Membre"}</span>
+                <span className="block mt-1 text-[11px] leading-3 text-blue-300">{isAdmin?"Admin":"Mon profil"}</span>
+              </span>
+            </button>
+            <button type="button" aria-label="Menu du compte et paramètres" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)} className="size-11 shrink-0 grid place-items-center rounded-xl text-blue-200 hover:bg-white/10 aria-expanded:bg-blue-500/20">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                {[5,12,19].map((y,i)=><g key={y} transform={"translate(0 "+(y-12)+")"}><path d="M2 12h20"/><circle cx={i===1?16:8} cy="12" r="2.4" fill="#101c33"/></g>)}
+              </svg>
+            </button>
           </div>
         </div>
       </div>

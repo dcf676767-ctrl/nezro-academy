@@ -101,7 +101,7 @@ export default function Auth() {
                 <label className="text-sm text-gray-400 mb-1 block">Ton prénom / nom <span className="text-red-400">*</span></label>
                 <input value={nom} onChange={e => setNom(e.target.value)}
                   className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500"
-                  placeholder="Ex: Julien Martin" />
+                  placeholder="Ton prénom ou ton pseudo" />
               </div>
 
               {/* Bio facultative */}

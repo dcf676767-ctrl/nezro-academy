@@ -68,7 +68,7 @@ export default function Admin() {
   return (
     <div className="flex min-h-screen bg-gray-950">
       <main className="flex-1 min-w-0 md:ml-64 p-4 md:p-8 pt-4 md:pt-8 module-enter-page">
-        <h1 className="text-3xl font-bold text-white mb-2">👑 Panel Admin</h1>
+        <h1 className="text-2xl sm:text-3xl pr-14 font-bold text-white mb-2">👑 Panel Admin</h1>
         <p className="text-gray-400 mb-6">Nezro Academy — {membres.length} membres au total</p>
 
         {/* Stats rapides */}
@@ -89,7 +89,7 @@ export default function Admin() {
         {/* Barre de recherche + filtres */}
         <div className="flex gap-3 mb-6 flex-wrap">
           <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="🔍 Rechercher un membre..." className="flex-1 min-w-48 bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500" />
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap justify-center w-full lg:w-auto">
             {filtres.map(f => (
               <button key={f} onClick={() => setFiltre(f)} className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filtre === f ? "bg-blue-600 text-white" : "bg-gray-900 border border-gray-700 text-gray-400 hover:text-white"}`}>
                 {f === "tous" ? "Tous" : f === "accepte" ? "✅ Acceptés" : f === "en_attente" ? "⏳ Attente" : f === "refuse" ? "❌ Refusés" : "⛔ Bannis"}
@@ -117,8 +117,8 @@ export default function Admin() {
                 </div>
               </div>
               {m.id===ADMIN_ID ? <span className="text-blue-300">Administrateur</span> :
-                <div className="flex gap-2 flex-wrap items-center">
-                  {busy===m.id && <span role="status">Enregistrement…</span>}
+                <div className="flex w-full flex-wrap justify-center gap-2 lg:w-auto lg:justify-end lg:items-center">
+                  {busy===m.id && <span className="w-full text-center" role="status">Enregistrement…</span>}
                   {[
                     ...(m.statut==="banni" ? [["accepte","Débannir","bg-blue-600"]] : [
                       ...(m.statut!=="accepte" ? [["accepte","Accepter","bg-emerald-700"]] : []),
@@ -128,7 +128,7 @@ export default function Admin() {
                     ...(m.statut!=="supprime" && m.statut!=="banni" ? [["supprime","Désactiver","bg-slate-700"]] : [])
                   ].map(([value,label,color]) => <button key={value} disabled={!!busy}
                     onClick={()=>modifier(m,value,label==="Débannir"?"Débannir et rétablir l’accès de":label)}
-                    className={color+" text-white rounded-xl px-4 py-3 text-sm font-medium hover:brightness-125 disabled:opacity-50"}>{label}</button>)}
+                    className={color+" text-white rounded-xl min-h-11 px-2 py-2 text-xs sm:text-sm sm:px-4 max-lg:flex-1 max-lg:basis-[5.25rem] max-lg:max-w-48 max-[360px]:basis-[40%] font-medium hover:brightness-125 disabled:opacity-50"}>{label}</button>)}
                 </div>}
             </div>
           ))}
