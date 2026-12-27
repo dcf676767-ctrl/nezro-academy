@@ -46,7 +46,7 @@ export default function Bienvenue(){
       <span className="text-xs font-semibold tracking-[.22em] uppercase text-blue-300">Nezro Academy</span>
       <h1 className="mt-3 text-4xl sm:text-5xl font-bold tracking-tight">{first?"Bienvenue à bord !":"Bon retour !"}</h1>
       <p className="mx-auto mt-4 mb-8 max-w-sm leading-6 text-slate-300">{first?"Commence par l’introduction, puis avance à ton rythme.":"Prêt pour la suite ? Retrouve tes modules et ta progression."}</p>
-      <button onClick={()=>router.replace("/programme")} className="bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Continuer ma formation"} <span className="ml-3" aria-hidden="true">→</span></button>
+      <button onClick={()=>router.replace("/programme")} className="bg-blue-600 hover:bg-blue-500 px-6 py-3.5 rounded-2xl font-semibold shadow-lg shadow-blue-900/40">{first?"Découvrir le programme":"Reprendre mon programme"} <span className="ml-3" aria-hidden="true">→</span></button>
     </section>}
   </main>
 }
