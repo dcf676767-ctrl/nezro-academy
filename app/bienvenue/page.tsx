@@ -1,57 +1,43 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import {useEffect,useState} from "react";
+import {useRouter} from "next/navigation";
+import {supabase} from "../lib/supabase";
 
-export default function Bienvenue() {
-  const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [isNouveau, setIsNouveau] = useState(true);
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    setIsNouveau(url.searchParams.get("nouveau") !== "0");
-    const t1 = setTimeout(() => setStep(1), 500);
-    const t2 = setTimeout(() => setStep(2), 1400);
-    const t3 = setTimeout(() => setStep(3), 2300);
-    const t4 = setTimeout(() => setStep(4), 3200);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
-  }, []);
-
-  return (
-    <div className="fixed inset-0 bg-gray-950 flex flex-col items-center justify-center text-white overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-400/10 rounded-full blur-2xl animate-pulse" style={{animationDelay:"0.5s"}} />
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-800/10 rounded-full blur-2xl animate-pulse" style={{animationDelay:"1s"}} />
-      </div>
-
-      <div className="relative z-10 flex flex-col items-center gap-6 px-8 text-center">
-        <div className={`transition-all duration-700 ${step >= 1 ? "opacity-100 scale-100" : "opacity-0 scale-50"}`}>
-          <div className="w-24 h-24 rounded-3xl bg-blue-600 flex items-center justify-center text-5xl font-black shadow-[0_0_40px_rgba(59,130,246,0.6)] mb-2">
-            N
-          </div>
-        </div>
-
-        <div className={`transition-all duration-700 ${step >= 2 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <h1 className="text-4xl font-black mb-2">{isNouveau ? "Bienvenue dans" : "Content de te revoir"}</h1>
-          <h2 className="text-4xl font-black text-blue-400">{isNouveau ? "Nezro Academy 🎯" : "Nezro Academy 👋"}</h2>
-        </div>
-
-        <div className={`transition-all duration-700 ${step >= 3 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <p className="text-gray-300 text-lg max-w-sm leading-relaxed">
-            {isNouveau ? <>Tu fais maintenant partie de l'élite YouTube 🚀<br/><span className="text-blue-400 font-semibold">Prêt à exploser sur YouTube ?</span></> : <>Ton académie t'attend 🔥<br/><span className="text-blue-400 font-semibold">Continuons ensemble !</span></>}
-          </p>
-        </div>
-
-        <div className={`transition-all duration-700 ${step >= 4 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <button
-            onClick={() => router.push("/programme")}
-            className="bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-4 rounded-2xl text-lg shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all hover:scale-105 active:scale-95"
-          >
-            Accéder à l'académie 🎬
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+export default function Bienvenue(){
+  const router=useRouter();
+  const [first,setFirst]=useState<boolean|null>(null);
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    async function check(){
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!active)return;
+      if(!session)return router.replace("/auth");
+      const {data,error}=await supabase.rpc("accueil_nezro");
+      if(!active)return;
+      if(error)throw error;
+      if(data===null)return router.replace("/bloque");
+      setFirst(data===true);
+    }
+    void check().catch(()=>{if(active)setFailed(true)});
+    return ()=>{active=false};
+  },[router]);
+  return <main className="fixed inset-0 grid place-items-center px-6 text-center text-white overflow-y-auto"
+    style={{background:"radial-gradient(ellipse at 50% 32%,#173b78 0%,#0b1429 44%,#060912 85%)"}}>
+    <style>{`@keyframes arriveNz{from{opacity:0;transform:translateY(14px) scale(.96)}}
+      @keyframes retourNz{from{opacity:0;transform:translateX(-12px)}}
+      @media(prefers-reduced-motion:no-preference){
+        .premiereNz>*{animation:arriveNz .55s ease-out backwards}
+        .retourNz>*{animation:retourNz .32s ease-out backwards}
+        .premiereNz h1{animation-delay:.14s}.premiereNz p{animation-delay:.23s}
+      }`}</style>
+    {failed ? <button onClick={()=>location.reload()}>Accueil indisponible · Réessayer</button> :
+    first===null ? <p role="status">Vérification de ton accès…</p> :
+    <section className={first?"premiereNz":"retourNz"}>
+      <div className="mx-auto mb-7 grid place-items-center size-20 rounded-3xl bg-gradient-to-br from-sky-400 to-blue-700 text-5xl font-black shadow-xl shadow-blue-500/30">N</div>
+      <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">{first?"Bienvenue dans Nezro Academy !":"Content de te revoir !"}</h1>
+      <p className="mt-4 mb-8 text-blue-100">{first?"Découvre ton programme et commence par l’introduction.":"Ton programme t’attend. On reprend ? "}</p>
+      <button onClick={()=>router.replace("/programme")} className="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-xl font-semibold">{first?"Découvrir le programme":"Retrouver mon programme"} →</button>
+    </section>}
+  </main>
 }

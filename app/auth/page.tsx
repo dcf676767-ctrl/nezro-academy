@@ -32,6 +32,7 @@ export default function Auth() {
   };
 
   const handleSubmit = async () => {
+    if (loading || (mode === "signup" && !accepte)) return;
     setLoading(true); setMessage("");
     if (mode === "signup") {
       if (!nom.trim()) { setMessage("Entre ton prénom !"); setLoading(false); return; }
@@ -40,17 +41,14 @@ export default function Auth() {
       const uid = data.user?.id;
       if (!uid) { setMessage("Erreur inattendue."); setLoading(false); return; }
       setUserId(uid);
-      await supabase.from("profiles").insert({ id: uid, email, nom, statut: "en_attente", role: "membre" });
+      const {error: creation} = await supabase.from("profiles").insert({ id: uid, email, nom, statut: "en_attente", role: "membre" });
+      if (creation) { setMessage("Profil non enregistré. Vérifie ton e-mail ou contacte l’équipe."); setLoading(false); return; }
       setStep("profil");
       setLoading(false);
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) { setMessage("Email ou mot de passe incorrect."); setLoading(false); return; }
-      const { data: profile } = await supabase.from("profiles").select("statut").eq("id", data.user?.id).single();
-      if (!profile || profile.statut !== "accepte") { router.push("/bloque"); return; }
-      const dejaBienvenu = localStorage.getItem("bienvenu_" + data.user?.id);
-      if (!dejaBienvenu) { localStorage.setItem("bienvenu_" + data.user?.id, "1"); router.push("/bienvenue?nouveau=1"); }
-      else { router.push("/bienvenue?nouveau=0"); }
+      router.replace("/bienvenue");
     }
   };
 
@@ -147,18 +145,18 @@ export default function Auth() {
           <div className="absolute -inset-1 bg-blue-500 blur-2xl opacity-20 rounded-3xl" />
           <div className="relative bg-gray-900 border border-gray-800 rounded-2xl p-8">
             <div className="flex bg-gray-800 rounded-xl p-1 mb-6">
-              <button onClick={() => setMode("signup")} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="signup"?"bg-blue-600 text-white":"text-gray-400"}`}>S'inscrire</button>
-              <button onClick={() => setMode("login")} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="login"?"bg-blue-600 text-white":"text-gray-400"}`}>Se connecter</button>
+              <button disabled={loading} onClick={() => setMode("signup")} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="signup"?"bg-blue-600 text-white":"text-gray-400"}`}>S'inscrire</button>
+              <button disabled={loading} onClick={() => setMode("login")} className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${mode==="login"?"bg-blue-600 text-white":"text-gray-400"}`}>Se connecter</button>
             </div>
-            <div className="flex flex-col gap-4">
+            <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); void handleSubmit().catch(() => { setMessage("Connexion interrompue. Réessaie."); setLoading(false); }); }}>
               {mode === "signup" && (
                 <input type="text" placeholder="Ton prénom *" value={nom} onChange={e => setNom(e.target.value)}
                   className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500" />
               )}
-              <input type="email" autoComplete="off" placeholder="Ton email" value={email} onChange={e => setEmail(e.target.value)}
+              <input type="email" required autoComplete="email" placeholder="Ton email" value={email} onChange={e => setEmail(e.target.value)}
                 className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500" />
               <div className="relative">
-                <input type={showPassword?"text":"password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)}
+                <input type={showPassword?"text":"password"} required autoComplete={mode==="signup"?"new-password":"current-password"} placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)}
                   className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500 pr-12" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
                   {showPassword ? "🙈" : "👁️"}
@@ -166,7 +164,7 @@ export default function Auth() {
               </div>
               {mode === "signup" && (
               <label className="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1 w-4 h-4 accent-blue-500 flex-shrink-0" />
+                <input required type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1 w-4 h-4 accent-blue-500 flex-shrink-0" />
                 <span className="text-xs text-gray-400 leading-relaxed">
                   J'ai lu et j'accepte les{" "}
                   <a href="/legal/cgu" target="_blank" className="text-blue-400 hover:underline">Conditions Générales d'Utilisation (CGU)</a>{" "}
@@ -176,11 +174,11 @@ export default function Auth() {
                 </span>
               </label>
             )}
-            <button onClick={handleSubmit} disabled={loading || (mode==="signup" && !accepte)}
+            <button type="submit" disabled={loading || (mode==="signup" && !accepte)}
                 className="bg-gradient-to-r from-blue-500 to-blue-700 text-white py-3 rounded-xl font-bold hover:from-blue-400 hover:to-blue-600 transition-all disabled:opacity-50 shadow-lg shadow-blue-600/30">
                 {loading ? "Chargement..." : mode==="signup" ? "Faire ma demande →" : "Se connecter"}
               </button>
-            </div>
+            </form>
             {message && <p className="mt-4 text-center text-sm text-red-400">{message}</p>}
             <div className="flex justify-center gap-4 mt-6 text-xs text-gray-500">
               <a href="/legal/mentions-legales" target="_blank" className="hover:text-gray-300 underline">Mentions légales</a>

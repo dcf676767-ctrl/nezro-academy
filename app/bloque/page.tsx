@@ -10,7 +10,7 @@ export default function Bloque() {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { router.push("/auth"); return; }
     const { data: profile } = await supabase.from("profiles").select("statut").eq("id", session.user.id).single();
-    if (profile?.statut === "accepte") { router.push("/programme"); return; }
+    if (profile?.statut === "accepte") { router.replace("/bienvenue"); return; }
     setStatut(profile?.statut || "en_attente");
     setLoading(false);
   };
@@ -22,6 +22,7 @@ export default function Bloque() {
   const logout = async () => { await supabase.auth.signOut(); router.push("/auth"); };
   const messages: any = {
     en_attente: { emoji: "⏳", titre: "Compte en attente", texte: "Ta demande est en cours de validation par un admin. Cette page se met à jour automatiquement, pas besoin de revenir te connecter." },
+    banni: { emoji: "⛔", titre: "Compte banni", texte: "Ton accès est bloqué. Contacte l’équipe si tu penses qu’il s’agit d’une erreur." },
     refuse: { emoji: "🚫", titre: "Accès suspendu", texte: "Ton accès a été suspendu ou refusé. Contacte un admin si tu penses qu'il s'agit d'une erreur." },
   };
   const msg = messages[statut] || messages.refuse;

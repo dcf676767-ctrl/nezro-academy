@@ -362,3 +362,43 @@ export default function Sidebar() {
     </>
   );
 }
+export function Acces({children}:{children:React.ReactNode}){
+  const path=usePathname();
+  const libre=["/auth","/bloque","/attente","/bienvenue"].includes(path)||path.startsWith("/legal/");
+  const [id,setId]=useState("");
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    if(libre){setId("");setFailed(false);return}
+    let active=true, busy=false;
+    async function check(){
+      if(busy||!active)return;
+      busy=true;
+      try{
+        const {data:{session}}=await supabase.auth.getSession();
+        if(!active)return;
+        if(!session){window.location.replace("/auth");return}
+        const {data,error}=await supabase.from("profiles").select("statut").eq("id",session.user.id).maybeSingle();
+        if(!active)return;
+        if(error)throw error;
+        if(data?.statut!=="accepte"){setId("");window.location.replace("/bloque");return}
+        if(path==="/"){window.location.replace("/bienvenue");return}
+        setFailed(false);
+        setId(session.user.id);
+      }catch{if(active)setFailed(true)}
+      finally{busy=false}
+    }
+    void check();
+    const timer=setInterval(check,15000);
+    window.addEventListener("focus",check);
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+      if(active && (event==="SIGNED_OUT" || (session && id && session.user.id!==id))){
+        setId("");window.location.replace("/auth");
+      }
+    });
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener("focus",check);subscription.unsubscribe()};
+  },[libre,path,id]);
+  if(libre)return <>{children}</>;
+  if(failed)return <button className="m-auto text-white" onClick={()=>location.reload()}>Vérification impossible · Réessayer</button>;
+  if(!id||path==="/")return <p className="m-auto text-white">Chargement…</p>;
+  return <><Sidebar/>{children}</>;
+}
