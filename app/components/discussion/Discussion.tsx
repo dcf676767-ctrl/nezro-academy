@@ -1,4 +1,5 @@
-import { supabase } from "../../lib/supabase";
+import { Avatar,Fiche } from "./Fiche";
+export { Avatar };
 import { useFilMobile } from "../../lib/useFilMobile";
 import { lireGif, GifMessage } from "./Gifs";
 import { Video } from "./Video";
@@ -13,43 +14,6 @@ import { Icone } from "./Icone";
 import { Panneau, Ancre } from "./Panneau";
 import { Sticker, stickers } from "./Stickers";
 import "./discussion.css";
-
-export function Avatar({profil}: {profil?: Profil}) {
-  const [erreur, echec] = useState("");
-  const url = profil?.avatar_url;
-  return <span aria-hidden="true" className="nz-avatar">
-    {url && erreur !== url ? <img src={url} alt="" onError={()=>echec(url)}/> : Array.from(nom(profil))[0].toUpperCase()}
-  </span>;
-}
-
-type Carte = Profil & {created_at:string|null};
-function Fiche({id,moi}:{id:string;moi:string}){
-  const [membre,afficher]=useState<Carte|null>(null);
-  const [erreur,echec]=useState(false);
-  const [essai,relire]=useState(0);
-  useEffect(()=>{
-    let actif=true;
-    async function lire(){
-      const {data,error}=await supabase.from("profiles")
-        .select("id,nom,avatar_url,created_at").eq("id",id).eq("statut","accepte").maybeSingle();
-      if(error || !data)throw Error();
-      if(actif)afficher(data);
-    }
-    void lire().catch(()=>{if(actif)echec(true)});
-    return ()=>{actif=false};
-  },[id,essai]);
-  if(erreur)return <div className="nz-choix"><button type="button" onClick={()=>{echec(false);relire(x=>x+1)}}>Profil indisponible · Réessayer</button></div>;
-  if(!membre)return <p className="nz-info" role="status">Chargement du profil…</p>;
-  const date=membre.created_at?.slice(0,10);
-  return <div className="nz-fiche">
-    <Avatar profil={membre}/>
-    <h2>{nom(membre)}</h2>
-    <p>{id===ADMIN_ID?"Admin":"Membre"}{id===moi?" · Toi":""}</p>
-    {date && Number.isFinite(Date.parse(date)) && <div>
-      Membre depuis le <time dateTime={date}>{new Date(date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time>
-    </div>}
-  </div>;
-}
 
 type Menu = {cible:Ancre;fiche:string} | { cible: Ancre; id: Id; confirmation?: boolean } | { cible: Ancre; participants: true };
 type Props = { moi:string; autre?:Profil; retour?:()=>void };
@@ -217,7 +181,7 @@ export default function Discussion({moi, autre, retour}: Props) {
       requestAnimationFrame(()=>{ if (listeRef.current) bas(); });
     }}/>
     {menu && "fiche" in menu && <Panneau titre="Profil" cible={menu.cible} fermer={()=>ouvrir(null)}>
-      <Fiche key={menu.fiche} id={menu.fiche} moi={moi}/>
+      <Fiche key={menu.fiche} id={menu.fiche}/>
     </Panneau>}
     {menu && "participants" in menu && <Panneau titre="Participants récents" cible={menu.cible} fermer={()=>ouvrir(null)}>
       <p className="nz-info">{membres.length ? "Du plus récent au plus ancien" : "Personne n’a encore écrit ici."}</p>
