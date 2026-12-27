@@ -22,26 +22,18 @@ export default function Bienvenue(){
     void check().catch(()=>{if(active)setFailed(true)});
     return ()=>{active=false};
   },[router]);
-  useEffect(()=>{
-    if(first===null || failed)return;
-    const timer=window.setTimeout(()=>router.replace("/programme"),first ? 3200 : 1600);
-    const fallback=window.setTimeout(()=>{
-      if(window.location.pathname==="/bienvenue")window.location.replace("/programme");
-    },first ? 5300 : 3700);
-    return ()=>{window.clearTimeout(timer);window.clearTimeout(fallback)};
-  },[first,failed,router]);
   return <main className="nz-visible fixed inset-0 grid place-items-center px-5 py-10 text-center text-white overflow-y-auto"
     style={{background:"radial-gradient(ellipse at 50% 32%,#143875 0%,#091733 36%,#050916 78%)"}}>
     <style>{`@keyframes nzLever{from{opacity:0;transform:translateY(12px)}}
       @keyframes nzHalo{from{opacity:.75;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}
       @keyframes nzReflet{from{transform:translateX(-160%) skewX(-20deg)}to{transform:translateX(300%) skewX(-20deg)}}
       @media(prefers-reduced-motion:no-preference){
-        .nz-arrivee>*{animation:nzLever .52s cubic-bezier(.2,.8,.2,1) backwards}
+        .nz-arrivee>*{animation:nzLever .75s cubic-bezier(.2,.8,.2,1) backwards}
         .nz-arrivee h1{animation-delay:.1s}.nz-arrivee p{animation-delay:.17s}
         .nz-arrivee a{animation-delay:.24s}
         .nz-arrivee i{animation:nzHalo 1.15s ease-out .12s both}
         .nz-arrivee .nz-reflet{animation:nzReflet 1s ease-in-out .1s both}
-        .nz-retour>*{animation-duration:.32s}
+        .nz-retour>*{animation-duration:.6s}
         .nz-retour .nz-reflet{animation-duration:.72s}
       }`}</style>
     {failed ? <button onClick={()=>location.reload()}>Accueil indisponible · Réessayer</button> :
