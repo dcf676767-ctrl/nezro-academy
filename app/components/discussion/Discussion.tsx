@@ -1,5 +1,3 @@
-import { Avatar,Fiche } from "./Fiche";
-export { Avatar };
 import { useFilMobile } from "../../lib/useFilMobile";
 import { lireGif, GifMessage } from "./Gifs";
 import { Video } from "./Video";
@@ -15,7 +13,15 @@ import { Panneau, Ancre } from "./Panneau";
 import { Sticker, stickers } from "./Stickers";
 import "./discussion.css";
 
-type Menu = {cible:Ancre;fiche:string} | { cible: Ancre; id: Id; confirmation?: boolean } | { cible: Ancre; participants: true };
+export function Avatar({profil}: {profil?: Profil}) {
+  const [erreur, echec] = useState("");
+  const url = profil?.avatar_url;
+  return <span aria-hidden="true" className="nz-avatar">
+    {url && erreur !== url ? <img src={url} alt="" onError={()=>echec(url)}/> : Array.from(nom(profil))[0].toUpperCase()}
+  </span>;
+}
+
+type Menu = { cible: Ancre; id: Id; confirmation?: boolean } | { cible: Ancre; participants: true };
 type Props = { moi:string; autre?:Profil; retour?:()=>void };
 
 export default function Discussion({moi, autre, retour}: Props) {
@@ -61,14 +67,6 @@ export default function Discussion({moi, autre, retour}: Props) {
       ouvrir({id,cible});
     },480) };
   }
-  function profilBouton(id:string,personne?:Profil){
-    return {
-      type:"button" as const,
-      "aria-haspopup":"dialog" as const,
-      "aria-label":"Voir le profil de "+nom(personne),
-      onClick:(e:React.MouseEvent<HTMLButtonElement>)=>ouvrir({fiche:id,cible:e.currentTarget.getBoundingClientRect()})
-    };
-  }
   function bas() {
     suivreLeBas.current = true;
     const liste = listeRef.current!;
@@ -80,8 +78,8 @@ export default function Discussion({moi, autre, retour}: Props) {
     <header className="nz-entete">
       {autre ? <>
         {retour && <button className="nz-outil nz-retour" aria-label="Retour aux conversations" onClick={retour}><Icone type="retour"/></button>}
-        <button className="nz-portrait" {...profilBouton(autre.id,autre)}><Avatar profil={autre}/></button>
-        <div className="nz-identite"><h1><button className="nz-nom" {...profilBouton(autre.id,autre)}>{nom(autre)}</button></h1><p><span aria-hidden="true">💬</span> Chat privé</p></div>
+        <Avatar profil={autre}/>
+        <div className="nz-identite"><h1>{nom(autre)}</h1><p><span aria-hidden="true">💬</span> Chat privé</p></div>
       </> : <>
         <Entete titre="Communauté">Nezro Academy</Entete>
         <button className="nz-participants" onClick={e=>ouvrir({participants:true, cible:e.currentTarget.getBoundingClientRect()})}
@@ -133,10 +131,10 @@ export default function Discussion({moi, autre, retour}: Props) {
                 }}
                 onContextMenu={e=>{ if (appui.current || ignoreClic.current) e.preventDefault(); }}
                 onClickCapture={e=>{ if (ignoreClic.current && e.detail) { ignoreClic.current=false; e.preventDefault(); e.stopPropagation(); } }}>
-                {suite ? <time className="nz-petite-heure" dateTime={m.created_at}>{heure(m.created_at)}</time> : <button className="nz-portrait" {...profilBouton(id,profil)}><Avatar profil={profil}/></button>}
+                {suite ? <time className="nz-petite-heure" dateTime={m.created_at}>{heure(m.created_at)}</time> : <Avatar profil={profil}/>}
                 <div className="nz-texte">
                   {!suite && <div className="nz-auteur">
-                    <strong className={id===moi ? "nz-moi" : ""}><button className="nz-nom" {...profilBouton(id,profil)}>{nom(profil)}</button></strong>
+                    <strong className={id===moi ? "nz-moi" : ""}>{nom(profil)}</strong>
                     {id === ADMIN_ID && <span>Admin</span>}
                     <time dateTime={m.created_at}>{heure(m.created_at)}</time>
                   </div>}
@@ -180,13 +178,10 @@ export default function Discussion({moi, autre, retour}: Props) {
       suivreLeBas.current = true;
       requestAnimationFrame(()=>{ if (listeRef.current) bas(); });
     }}/>
-    {menu && "fiche" in menu && <Panneau titre="Profil" cible={menu.cible} fermer={()=>ouvrir(null)}>
-      <Fiche key={menu.fiche} id={menu.fiche}/>
-    </Panneau>}
     {menu && "participants" in menu && <Panneau titre="Participants récents" cible={menu.cible} fermer={()=>ouvrir(null)}>
       <p className="nz-info">{membres.length ? "Du plus récent au plus ancien" : "Personne n’a encore écrit ici."}</p>
-      <ul className="nz-membres">{membres.map(id=><li key={id}><button className="nz-ligne-profil" {...profilBouton(id,profils[id])}><Avatar profil={profils[id]}/>
-        <strong>{nom(profils[id])}</strong>{id===moi && <small>Toi</small>}</button></li>)}</ul>
+      <ul className="nz-membres">{membres.map(id=><li key={id}><Avatar profil={profils[id]}/>
+        <strong>{nom(profils[id])}</strong>{id===moi && <small>Toi</small>}</li>)}</ul>
     </Panneau>}
     {menu && "id" in menu && cible && <Panneau titre={menu.confirmation ? "Supprimer ce message ?" : "Réagir"} cible={menu.cible} fermer={()=>ouvrir(null)}>
       {menu.confirmation ? <div className="nz-choix">
