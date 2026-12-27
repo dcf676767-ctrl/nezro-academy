@@ -43,7 +43,7 @@ export default function Bienvenue(){
         <div className="absolute -inset-2 bg-blue-500 blur-xl opacity-50 rounded-full"/>
         {first && <i className="absolute inset-0 rounded-[17px] border border-sky-200/50"/>}
         <div className="relative size-full overflow-hidden rounded-[17px] bg-gradient-to-br from-blue-400 to-blue-700 grid place-items-center text-white shadow-lg shadow-blue-600/50">
-          <span className="font-bold text-[26px] leading-none">N</span>
+          <span className="font-bold text-[48px] leading-none">N</span>
           <span className="nz-reflet absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent" style={{transform:"translateX(-160%)"}}/>
         </div>
       </div>
